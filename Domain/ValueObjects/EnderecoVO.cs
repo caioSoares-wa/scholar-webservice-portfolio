@@ -10,10 +10,10 @@ namespace Domain.ValueObjects
         public string Logradouro { get; private set; } 
         public string Complemento { get; private set; }
         public string Bairro { get; set; }
-        public int CEP { get; set; }
+        public string CEP { get; set; }
 
 
-        public EnderecoVO( string log, string compl , string bairro, int cep) {
+        public EnderecoVO( string log, string compl , string bairro, string cep) {
         
             this.Logradouro = log;
             this.Complemento = compl;

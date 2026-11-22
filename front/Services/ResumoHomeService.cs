@@ -20,19 +20,7 @@ namespace front.Services
 
             if (result != null)
             {
-                
-
-
-                return new InfoProfessorDTO()
-                {
-                    Id = result.Id,
-                    TotalAlunos = result.TotalAlunos,
-                    TotalTurmas = result.TotalTurmas,
-                    Pendencias = result.Pendencias,
-                    
-
-
-                };
+                return result;
             }
             else
             {
@@ -48,30 +36,7 @@ namespace front.Services
 
             if (result != null)
             {
-
-
-
-                return new InfoAlunoDTO()
-                {
-                    Id = result.Id,
-                    DiasAteAProximaProva = result.DiasAteAProximaProva,
-                    Trabalhos = result.Trabalhos,
-                    ProximasAulas = result.ProximasAulas.Select(p => new AulasDTO
-                    {
-                        IdProfessor = p.IdProfessor,
-                        Data = p.Data,
-                        Materia = p.Materia,
-
-
-                    }).ToList(),
-
-
-
-
-
-
-
-                };
+                return result;
             }
             else
             {

@@ -1,5 +1,4 @@
 ﻿@page "/"
-@using front.Components
 @using DTOs
 @inject front.Services.ResumoHomeService resumoHomeService;
 @inject NavigationManager navigationManager;
@@ -18,7 +17,7 @@
         {
             <div class="card-alunos-professor">
                 <div class="container-alunos-img">
-                    <a>icone usuario</a>
+                    <i class="fa-solid fa-user"></i>
                     <label>Alunos</label>
                 </div>
                 <label>@infoProfessor?.TotalAlunos</label>
@@ -45,7 +44,7 @@
                 }
                 else
                 {
-                    @foreach (var i in infoProfessor?.Pendencias)
+                    @foreach (var i in infoProfessor.Pendencias)
                     {
                        <div class="container-pendencias-individual">
                            <label>@i.Descricao</label>
@@ -59,29 +58,38 @@
             <div class="container-aluno">
 
                 <div class="card-aluno-info">
-                    <a>icone usuario</a>
+                    <div>
+                        <span>Aluno(a)</span>
+                    </div>
+                    <div class="conteudo-card-aluno">
+                    <i class="fa-solid fa-user-graduate" style="color: rgb(255, 255, 255);"></i>
                     <label>@infoAluno?.Nome</label>
-                </div>
-
-                <div class="presenca">
-                    <a>icone calendario</a>
-                    <label>porcentagem de presença</label>
-                </div>
-                <div class="dias-proxima-prova">
-                    <label>@infoAluno?.DiasAteAProximaProva</label>
-                </div>
-
-                <div class="media-geral-aluno">
-                    <a>icone estudante</a>
-                    <div class="">
-                        <label>media do aluno atual</label>
-                        <a>icone ? pequeno pra informar q a media é das notas lançadas até agora</a>
-
                     </div>
                 </div>
 
+                <div class="presenca">
+                    <div>
+                        Presença
+                    </div>
+                    <div class="conteudo-card-presenca">
+                    <i class="fa-solid fa-calendar-days" style="color: rgb(255, 255, 255);"></i>
+                    <label>@infoAluno?.Presenca%</label>
+                    </div>
+                </div>
+
+                <div class="dias-proxima-prova">
+                    <span>Dias até a proxima prova</span>
+                    <label>@infoAluno?.DiasAteAProximaProva</label>
+                </div>       
+
                 <div class="atividade-pendente">
-                    <a>icone atividade</a>
+                    <div>
+                        <span>Atividades Pendentes</span>
+                    </div>
+
+                    <div class="conteudo-card-atividades">
+
+                    <i class="fa-solid fa-user-check" style="color: rgb(255, 255, 255);"></i>
                         @if (infoAluno?.AtividadesPendentes?.Count != 0)
                         {
                             <label>@infoAluno?.AtividadesPendentes?.Count</label>
@@ -91,9 +99,51 @@
                             <label>Nenhuma atividade pendente, parabéns!</label>
                             
                         }    
+                    </div>
                 </div>
             </div>
         }
+
+
+
+        <div class="calendario-container">
+            
+            <label>Calendario</label>
+
+            @if (infoAluno?.EventoCalendario == null || !infoAluno.EventoCalendario.Any())
+            {
+                <label class="calendario-vazio">Nenhum evento por enquanto.</label>
+            }
+            else
+            {
+                @foreach (var dia in infoAluno.EventoCalendario)
+                {
+                   <div class="container-calendario-interno">
+                       <div class="calendario-dia">
+                           Dia: @dia.Key.ToString("dd/MM")
+                       </div>
+
+                       <div class="calendario-eventos">
+                            @foreach (var evento in dia.Value.OrderBy(e => e.DataHora))
+                            {
+                                <div class="container-calendario-interno-dia"> 
+                                    <span class="evento-hora">Hora: @evento.DataHora.ToString("HH:mm")</span>
+                                    <span class="evento-descricao">Descrição: @evento.Descricao</span>
+                                    <span class="evento-tipo" >@evento.Tipo</span>                    
+                                </div>
+                            }
+
+                       </div>
+
+                   </div>
+
+
+                }
+       
+            }
+
+
+        </div>
     }
 </div>
 
@@ -104,6 +154,9 @@
     private bool carregando = true; 
     private InfoAlunoDTO? infoAluno;
     private InfoProfessorDTO? infoProfessor;
+
+
+
 
 
     private async Task BuscarInfo(int id)

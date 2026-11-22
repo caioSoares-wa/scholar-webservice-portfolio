@@ -8,6 +8,7 @@ namespace Domain.Entities
     public class AlunoEntity
     {
         public int Id { get; private set; }
+        public int UsuarioId { get; set; }
         public string Nome { get;  set; } = string.Empty;
         public int Matricula { get; set; }
         public int? TurmaId { get; private set; }
@@ -19,6 +20,8 @@ namespace Domain.Entities
         public Dictionary<string, int> NotasTrabalhos { get; private set; }
         public Dictionary<string, int> NotasMaterias { get; private set; }
         public Dictionary<string, int>? NotaExtra { get; private set; } 
+
+        
 
 
 

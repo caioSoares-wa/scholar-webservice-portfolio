@@ -240,8 +240,8 @@
 
 
 .img-dropdown[b-xzcizi1egf] {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
 }
 
 .aba-ativa[b-xzcizi1egf] {
@@ -265,6 +265,7 @@
     padding: 1px 4px;
     border-radius: 100px;
 }
+
 /* /Layout/LoginLayout.razor.rz.scp.css */
 /* CSS for LoginLayout component */
 .pagina-login[b-s832tb3luz] {
@@ -367,7 +368,22 @@ main[b-sksv863mt7] {
     font-size: 14px;
 }
 
-/* cards do professor */
+/* ---------- base compartilhada por TODOS os cards ---------- */
+.card-alunos-professor[b-530mngw3qx],
+.card-turmas-professor[b-530mngw3qx],
+.card-pendencias-professor[b-530mngw3qx],
+.card-aluno-info[b-530mngw3qx],
+.presenca[b-530mngw3qx],
+.dias-proxima-prova[b-530mngw3qx],
+.media-geral-aluno[b-530mngw3qx],
+.atividade-pendente[b-530mngw3qx] {
+    padding: 20px;
+    background: var(--superficie);
+    border-radius: 4px;
+    color: var(--texto);
+}
+
+/* ---------- professor ---------- */
 .card-alunos-professor[b-530mngw3qx],
 .card-turmas-professor[b-530mngw3qx],
 .card-pendencias-professor[b-530mngw3qx] {
@@ -375,13 +391,8 @@ main[b-sksv863mt7] {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 20px;
-    background: var(--superficie);
-    border: 1px solid var(--cinza-borda);
-    border-radius: 7px;
 }
 
-/* linha icone + titulo */
 .container-alunos-img[b-530mngw3qx],
 .container-turmas-img[b-530mngw3qx],
 .container-pendencias-img[b-530mngw3qx] {
@@ -392,47 +403,47 @@ main[b-sksv863mt7] {
     color: var(--cinza-texto);
 }
 
-/* o numero grande (ultimo label do card) */
+/* número grande só em alunos e turmas */
 .card-alunos-professor > label:last-child[b-530mngw3qx],
-.card-turmas-professor > label:last-child[b-530mngw3qx],
-.card-pendencias-professor > label:last-child[b-530mngw3qx] {
+.card-turmas-professor > label:last-child[b-530mngw3qx] {
     font-size: 32px;
     font-weight: 700;
-    color: var(--texto);
 }
 
-/* pendencias em destaque */
-.card-pendencias-professor > label:last-child[b-530mngw3qx] {
+.container-pendencias-individual label[b-530mngw3qx] {
+    font-size: 14px;
     color: var(--vermelho);
 }
 
-/* area do aluno */
+/* ---------- aluno ---------- */
 .container-aluno[b-530mngw3qx] {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
 }
+.conteudo-card-presenca[b-530mngw3qx],.conteudo-card-aluno[b-530mngw3qx],.conteudo-card-atividades[b-530mngw3qx]{
+    display:flex;
+    align-items:center;
+    gap:6.5px;
+}
+
 
 .card-aluno-info[b-530mngw3qx],
 .presenca[b-530mngw3qx],
+.dias-proxima-prova[b-530mngw3qx],
 .media-geral-aluno[b-530mngw3qx],
 .atividade-pendente[b-530mngw3qx] {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 20px;
-    background: var(--superficie);
-    border: 1px solid var(--cinza-borda);
-    border-radius: 12px;
-    color: var(--texto);
+    min-height: 120px;
 }
 
-    /* o card da media tem icone + bloco (label + ?) */
     .media-geral-aluno > div[b-530mngw3qx] {
         display: flex;
-        align-items: center;
-        gap: 6px;
+        flex-direction: column;
+        gap: 4px;
     }
 
     .media-geral-aluno label[b-530mngw3qx],
@@ -441,13 +452,116 @@ main[b-sksv863mt7] {
         color: var(--cinza-texto);
     }
 
-    .card-aluno-info label[b-530mngw3qx] {
-        font-weight: 600;
-    }
-
+    .card-aluno-info label[b-530mngw3qx],
     .atividade-pendente label[b-530mngw3qx] {
         font-weight: 600;
     }
+
+    .dias-proxima-prova label[b-530mngw3qx] {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+
+    .container-alunos-img img[b-530mngw3qx]{
+        height: 24px;
+        width: 24px;
+    }
+
+
+
+.atividade-pendente[b-530mngw3qx],
+.dias-proxima-prova[b-530mngw3qx],
+.presenca[b-530mngw3qx],
+.card-aluno-info[b-530mngw3qx] {
+    flex-direction:column
+ 
+}
+
+
+
+.calendario-container[b-530mngw3qx] {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background: var(--superficie);
+    border-radius: 12px;
+}
+
+    .calendario-container > label[b-530mngw3qx] {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--texto);
+    }
+
+.calendario-vazio[b-530mngw3qx] {
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    color: var(--cinza-texto) !important;
+}
+
+.calendario-semana[b-530mngw3qx] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(160px, 1fr);
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.container-calendario-interno[b-530mngw3qx] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.calendario-dia[b-530mngw3qx] {
+    text-align: center;
+    padding: 16px 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--texto);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 1px;
+}
+
+    .calendario-dia.hoje[b-530mngw3qx] {
+        background: linear-gradient(180deg, #7c5cf0, #4b3a9e);
+        border-color: #7c5cf0;
+    }
+
+.calendario-eventos[b-530mngw3qx] {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.container-calendario-interno-dia[b-530mngw3qx] {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 10px;
+    border-left: 2px solid var(--cinza-texto);
+    color: var(--texto);
+}
+
+.evento-hora[b-530mngw3qx] {
+    font-size: 12px;
+    color: var(--cinza-texto);
+}
+
+.evento-descricao[b-530mngw3qx] {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.evento-tipo[b-530mngw3qx] {
+    font-size: 16px;
+    color: var(--cinza-texto);
+}
+
 /* /Pages/Login.razor.rz.scp.css */
 .card-principal[b-xqazf780xr] {
     width: 100%;

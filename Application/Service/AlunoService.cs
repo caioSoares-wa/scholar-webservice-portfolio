@@ -1,14 +1,13 @@
-﻿using System;
+﻿
+using Application.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Application.Service
 {
-    public class AlunoService
+    public class AlunoService 
     {
-
-        public AlunoService() { }
-
 
     }
 }

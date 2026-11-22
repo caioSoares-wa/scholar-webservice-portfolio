@@ -15,7 +15,7 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<UsuarioStateContainer>();
 builder.Services.AddScoped<ResumoHomeService>();
-
+builder.Services.AddScoped<AlunoPefilService>();
 
 
 await builder.Build().RunAsync();

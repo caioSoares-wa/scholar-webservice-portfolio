@@ -1,0 +1,33 @@
+﻿@page "/perfil-aluno"
+@using DTOs
+
+<div class="pagina-perfil-aluno">
+
+    <span>Minha conta</span>
+    <div class="container-opcoes">
+
+        if(){
+
+        }
+
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<string> opcoes = new List<string>();
+    private InfoAlunoDTO? infoAluno = new();
+
+
+
+    protected override Task OnInitializedAsync()
+    {
+        opcoes.Add("meuperfil");
+
+
+        return base.OnInitializedAsync();
+    }
+
+}

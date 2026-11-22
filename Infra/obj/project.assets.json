@@ -265,6 +265,19 @@
           }
         }
       },
+      "Application/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Application.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Application.dll": {}
+        }
+      },
       "Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
@@ -710,6 +723,11 @@
         "pomelo.entityframeworkcore.mysql.nuspec"
       ]
     },
+    "Application/1.0.0": {
+      "type": "project",
+      "path": "../Application/Application.csproj",
+      "msbuildProject": "../Application/Application.csproj"
+    },
     "Domain/1.0.0": {
       "type": "project",
       "path": "../Domain/Domain.csproj",
@@ -718,6 +736,7 @@
   },
   "projectFileDependencyGroups": {
     "net10.0": [
+      "Application >= 1.0.0",
       "Domain >= 1.0.0",
       "Microsoft.EntityFrameworkCore >= 10.0.14",
       "MySqlConnector >= 2.6.2",
@@ -758,6 +777,9 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
+            "C:\\Users\\Usuario\\Desktop\\Projetos\\EscolaProjeto\\Application\\Application.csproj": {
+              "projectPath": "C:\\Users\\Usuario\\Desktop\\Projetos\\EscolaProjeto\\Application\\Application.csproj"
+            },
             "C:\\Users\\Usuario\\Desktop\\Projetos\\EscolaProjeto\\Domain\\Domain.csproj": {
               "projectPath": "C:\\Users\\Usuario\\Desktop\\Projetos\\EscolaProjeto\\Domain\\Domain.csproj"
             }

@@ -20,6 +20,7 @@ namespace Infra.Persistence
         public DbSet<AlunoEntity> Alunos { get; set; }
         public DbSet<ProfessorEntity> Professores { get; set; }
         public DbSet<TurmaEntity> Turmas { get; set; }
+        public DbSet<UsuarioEntity> Usuario { get; set; }
 
 
         //Sobrescreve o metodo padrão que o EFcore usa para configurar o modelo no banco de dados

@@ -35,11 +35,11 @@
 
 
             <div class="menu-usuario">
-
-                <div class="container-icone-dropdown">
                 <a>
                     imagem usuário
                 </a>
+
+                <div class="container-icone-dropdown">
                     <a @onclick="AlternarDropdown">
                         <i class="fa-solid fa-caret-down img-dropdown @(exibirDropdown ? "aba-ativa" : "")"></i>
                     </a>
@@ -47,7 +47,6 @@
                     {
                         <div class="dropdown-menu-usuario">
                             <div class="dropdown-header">
-                                <strong>Meu Perfil</strong>
                                 @if (estadoUsuario?.Usuario?.Cargo?.ToLower() == "professor")
                                 {
                                     <span>Meus Alunos</span>
@@ -55,6 +54,8 @@
                                 }
                                 else
                                 {
+                                    <span>Meu Perfil</span>
+                                    <span>Meu Rendimento</span>
                                     <span>Minha Turma</span>   
                                 }
 

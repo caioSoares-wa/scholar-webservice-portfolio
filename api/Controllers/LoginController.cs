@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using api.DTOs;
+﻿using api.DTOs;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace api.Controllers
 {
@@ -12,19 +13,9 @@ namespace api.Controllers
         public async Task<UsuarioDTO> EfetuarLogin(LoginDTO login)
         {
 
-            if (login == null)
-            {
-                throw new ArgumentNullException(nameof(login));
-            }
-
-            var UsuarioDTO = new UsuarioDTO
-            {
-                Id = 1,
-                Cargo = "Aluno",
-                Nome = "Caio"
-            };
-
-            return UsuarioDTO;
+  
         }
     }
+
+
 }
