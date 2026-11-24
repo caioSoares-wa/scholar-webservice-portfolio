@@ -1,6 +1,8 @@
 ﻿
+
+using api.DTO;
 using api.DTOs;
-using api.Enums;
+using Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers

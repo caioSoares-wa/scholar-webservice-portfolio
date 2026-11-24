@@ -12,6 +12,10 @@ namespace Domain.ValueObjects
         public string Bairro { get; set; }
         public string CEP { get; set; }
 
+        private EnderecoVO()
+        {
+
+        }
 
         public EnderecoVO( string log, string compl , string bairro, string cep) {
         

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 
 namespace Infra.Persistence
 {
@@ -50,7 +51,28 @@ namespace Infra.Persistence
 
                     });
 
-                    
+                    //para o dicionario funcionar no mysql
+
+                    //a propriedade 
+                    entity.Property(a => a.NotasTrabalhos)
+                    //começamos a converter o dictionary em algo legivel para o sql, o proprio n temk uma conversão direta
+                        .HasConversion(
+                        //tranforma em string json
+                            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?) null),
+                        //aqui tranformamos de volta para o efcore entender como salvar no banco o dicionario
+                            v => JsonSerializer.Deserialize<Dictionary<string, int>>(v, (JsonSerializerOptions?)null) ?? new()
+                        );
+
+                    entity.Property(a => a.NotasMaterias).HasConversion(
+                           v => JsonSerializer.Serialize(v,(JsonSerializerOptions?)null),
+                           v=> JsonSerializer.Deserialize<Dictionary<string, int>>(v,(JsonSerializerOptions?) null) ?? new()
+                        );
+
+                    entity.Property(a => a.NotaExtra).HasConversion(
+                           v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                           v => JsonSerializer.Deserialize<Dictionary<string, int>>(v, (JsonSerializerOptions?)null)
+                        );
+
                 });
 
 
@@ -79,6 +101,23 @@ namespace Infra.Persistence
                 }
                 
                 );
+
+            modelBuilder.Entity<UsuarioEntity>(entity =>
+            {
+                entity.HasKey( u => u.Id );
+
+                entity.HasOne(u => u.Professor).WithOne().HasForeignKey<ProfessorEntity>(u => u.UsuarioId).IsRequired(false).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(u => u.Aluno).WithOne().HasForeignKey<AlunoEntity>(u => u.UsuarioId).IsRequired(false).OnDelete(DeleteBehavior.Cascade);
+
+
+                entity.Property(u => u.Email).HasMaxLength(255);
+                entity.HasIndex(u => u.Email).IsUnique();
+
+
+
+
+            });
+
         }
 
 

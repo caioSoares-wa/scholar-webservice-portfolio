@@ -106,6 +106,10 @@
         display: none;
     }
 
+    .label-voltar{
+        cursor: pointer;
+        align-self:center;
+    }
 .mensagem-aviso {
     max-width: 380px;
     margin: 16px auto;

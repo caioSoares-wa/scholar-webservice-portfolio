@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "front",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-N4b58Srab3OcGNMqyjO24IdX4KYf/jVTpwSYSjopmHI=",
+    "hash": "sha256-RlT3jwU7HvPMhf9vBI41MA5IMzGYeNOwf48cXJfl+hU=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.bjoj0wmylw.js"
@@ -1242,16 +1242,16 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "front.wasm",
-        "name": "front.hamhi8fe3l.wasm",
-        "hash": "sha256-55Lg296rs8H9CN+BA031ozk5dfkb9Wx/mk8idz/NYwQ=",
+        "name": "front.kx6zxseowp.wasm",
+        "hash": "sha256-KGECgwpzJ+fJgVFsS6Osy0SnEoJRO3/OXi5e4QUhHxY=",
         "cache": "force-cache"
       }
     ],
     "pdb": [
       {
         "virtualPath": "front.pdb",
-        "name": "front.s4mv9adup6.pdb",
-        "hash": "sha256-zOJXiAxSW2QdT9P600USRDf/cxrGYxnlvDTDCzeSsgE=",
+        "name": "front.g6on1omc6w.pdb",
+        "hash": "sha256-2MRZa0/zwXDrPvnfN3k7pJRqfGRZz2GHSo18vDdUiv4=",
         "cache": "force-cache"
       }
     ],

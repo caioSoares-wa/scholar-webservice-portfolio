@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using front.DTOs;
+using System.Net;
 
 namespace front.Services
 {
@@ -28,18 +29,31 @@ namespace front.Services
             {
                 //normalmente o metodo de login volta as credenciais do usuario
                 var usuario = await result.Content.ReadFromJsonAsync<UsuarioDTO>();
-
-                //provisorio
-                return new UsuarioDTO {
-                    Id= usuario.Id,
-                    Cargo = usuario.Cargo,
-                    Nome = usuario.Nome,
-                    
-                };
-                
+                return usuario;
             }
+            else
+            {
 
             return null;
+            }
+
         }
+
+        public async Task<HttpStatusCode> FazerCadastro(LoginDTO login)
+        {
+
+
+            HttpResponseMessage result = await _httpClient.PostAsJsonAsync("api/auth/cadastro", login);
+
+            if (result.IsSuccessStatusCode)
+            {
+                return HttpStatusCode.Created;
+            }
+            else
+            {
+                return HttpStatusCode.BadRequest;
+            }
+        }
+
     }
 }

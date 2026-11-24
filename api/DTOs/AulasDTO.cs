@@ -1,4 +1,5 @@
-﻿using Domain.Enums;
+﻿using api.DTOs;
+using Domain.Enums;
 
 namespace api.DTO
 {

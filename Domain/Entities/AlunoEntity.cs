@@ -23,6 +23,7 @@ namespace Domain.Entities
 
         
 
+        private AlunoEntity() { }
 
 
         public AlunoEntity(string nome, EnderecoVO end, int matr)

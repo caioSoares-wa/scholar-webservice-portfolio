@@ -18,4 +18,5 @@ builder.Services.AddScoped<ResumoHomeService>();
 builder.Services.AddScoped<AlunoPefilService>();
 
 
+
 await builder.Build().RunAsync();

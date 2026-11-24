@@ -1,5 +1,5 @@
 self.assetsManifest = {
-  "version": "QPEgvVTq",
+  "version": "9cbdjHnt",
   "assets": [
     {
       "hash": "sha256-f9CKM/sd6z+hCilp6CN4f5E8SjA8tRY43Hn+zDI/3YU=",
@@ -862,16 +862,16 @@ self.assetsManifest = {
       "url": "_framework/dotnet.runtime.js.map"
     },
     {
-      "hash": "sha256-V6p2iPjAbZuPZJtQbemc9xejEI2BJFwYyFmzcv0v/Os=",
-      "url": "_framework/dotnet.tf7s5f4hbr.js"
+      "hash": "sha256-QbwJ7MIxxUHKrXXL0FCSWdpY+WmwPlq8YEFzDG3jS24=",
+      "url": "_framework/dotnet.znms6ne20t.js"
     },
     {
-      "hash": "sha256-55Lg296rs8H9CN+BA031ozk5dfkb9Wx/mk8idz/NYwQ=",
-      "url": "_framework/front.hamhi8fe3l.wasm"
+      "hash": "sha256-2MRZa0/zwXDrPvnfN3k7pJRqfGRZz2GHSo18vDdUiv4=",
+      "url": "_framework/front.g6on1omc6w.pdb"
     },
     {
-      "hash": "sha256-zOJXiAxSW2QdT9P600USRDf/cxrGYxnlvDTDCzeSsgE=",
-      "url": "_framework/front.s4mv9adup6.pdb"
+      "hash": "sha256-KGECgwpzJ+fJgVFsS6Osy0SnEoJRO3/OXi5e4QUhHxY=",
+      "url": "_framework/front.kx6zxseowp.wasm"
     },
     {
       "hash": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
@@ -902,7 +902,7 @@ self.assetsManifest = {
       "url": "favicon.png"
     },
     {
-      "hash": "sha256-AJfxi9mStGWTFzP+DZHatgsJ9vLTWyhbQyjNd4pYxIU=",
+      "hash": "sha256-jyuSildBB4dgmm7PalueB+zipmE6W7wgLjfgJ02M3jw=",
       "url": "front.styles.css"
     },
     {
@@ -914,7 +914,7 @@ self.assetsManifest = {
       "url": "icon-512.png"
     },
     {
-      "hash": "sha256-YdbDWvOjrqymJ5hhLvsh9AByuktqDYIeVhtcp8UJpME=",
+      "hash": "sha256-TN1IMSHhdOqb5pOoYgZvBheOEtim8mE/8vRYrFc78QM=",
       "url": "index.html"
     },
     {

@@ -6,47 +6,89 @@
 @inject NavigationManager navigationManager;
 @layout LoginLayout;
 
-<div class="card-principal">
 
-    @*Substitui o form do HTML, vantagem dele para o hrml é que ele retem o clique e so deixa avançar via OnValidSubmit*@
-    <EditForm class="form" Model="@loginDTO" OnValidSubmit="BotaoLogin">
+@if ( telaCadastro)
+{
+    <div class="card-principal">
 
-        @*Le as anotações de validação que coloquei na DTO,sem ele o blazor n sabe as regras checadas*@
-        <DataAnnotationsValidator></DataAnnotationsValidator>
+        @*Substitui o form do HTML, vantagem dele para o hrml é que ele retem o clique e so deixa avançar via OnValidSubmit*@
+        <EditForm class="form" Model="@loginDTO" OnValidSubmit="BotaoCadastro">
 
-        @*Exibe uma lista de erros encontrado no formulario,tudo como uma lista*@
-        <ValidationSummary></ValidationSummary>
+            @*Le as anotações de validação que coloquei na DTO,sem ele o blazor n sabe as regras checadas*@
+            <DataAnnotationsValidator></DataAnnotationsValidator>
 
-        <div class="container-email">
-            <label class="label-email">
-                Email
-            </label>
+            @*Exibe uma lista de erros encontrado no formulario,tudo como uma lista*@
+            <ValidationSummary></ValidationSummary>
+
+            <div class="container-email">
+                <label class="label-email">
+                    Email
+                </label>
 
                 @* InputText do blazor, a diferença dele é que el usa funções blazor e é otimizado pro C#(como o @bindValue)*@
-                <InputText id ="email" class="form-email" @bind-Value="loginDTO.Email"></InputText>
+                <InputText id="email" class="form-email" @bind-Value="loginDTO.Email"></InputText>
 
-        </div>
-        <div class="container-senha">
-            <label class="label-senha">
-                Senha
-            </label>
-        
-                <InputText id="senha"  type ="password" class="form-senha" @bind-Value="loginDTO.Senha"></InputText>
-        </div>
-
-
-            <div class="container-checkbox">
-                @*Mesma coisa do inputText*@
-                <InputCheckbox @bind-Value="loginDTO.LembrarDeMim">
-       
-                </InputCheckbox>
-                <label onclick="@MudarEstadoCheck">Lembrar de mim</label>
             </div>
-           <button class="botao-submit" type="submit">Entrar</button>
+            <div class="container-senha">
+                <label class="label-senha">
+                    Senha
+                </label>
+
+                <InputText id="senha" type="password" class="form-senha" @bind-Value="loginDTO.Senha"></InputText>
+            </div>
+
+            <button class="botao-submit" type="submit">Cadastrar</button>
+            <label class="label-voltar" onclick="@MudarTelaCadastro" >Voltar</label>
+
+        </EditForm>
+    </div>
+
+}
+else
+{
+    
+    <div class="card-principal">
+
+        @*Substitui o form do HTML, vantagem dele para o hrml é que ele retem o clique e so deixa avançar via OnValidSubmit*@
+        <EditForm class="form" Model="@loginDTO" OnValidSubmit="BotaoLogin">
+
+            @*Le as anotações de validação que coloquei na DTO,sem ele o blazor n sabe as regras checadas*@
+            <DataAnnotationsValidator></DataAnnotationsValidator>
+
+            @*Exibe uma lista de erros encontrado no formulario,tudo como uma lista*@
+            <ValidationSummary></ValidationSummary>
+
+            <div class="container-email">
+                <label class="label-email">
+                    Email
+                </label>
+
+                    @* InputText do blazor, a diferença dele é que el usa funções blazor e é otimizado pro C#(como o @bindValue)*@
+                    <InputText id ="email" class="form-email" @bind-Value="loginDTO.Email"></InputText>
+
+            </div>
+            <div class="container-senha">
+                <label class="label-senha">
+                    Senha
+                </label>
+        
+                    <InputText id="senha"  type ="password" class="form-senha" @bind-Value="loginDTO.Senha"></InputText>
+            </div>
 
 
-    </EditForm>
-</div>
+                <div class="container-checkbox">
+                    @*Mesma coisa do inputText*@
+                    <InputCheckbox @bind-Value="loginDTO.LembrarDeMim">
+       
+                    </InputCheckbox>
+                    <label onclick="@MudarEstadoCheck">Lembrar de mim</label>
+                </div>
+               <button class="botao-submit" type="submit">Entrar</button>
+               <button class="botao-submit" onclick="@MudarTelaCadastro" type="button">Cadastrar</button>
+
+        </EditForm>
+    </div>
+}
  
 @if (!string.IsNullOrEmpty(aviso))
 {
@@ -58,6 +100,9 @@
 @code {
 
 
+    private bool telaCadastro = false;
+
+
     private LoginDTO loginDTO = new LoginDTO();
 
     public string aviso = string.Empty;
@@ -66,6 +111,34 @@
     {
         loginDTO.LembrarDeMim = !loginDTO.LembrarDeMim;
     }
+    private void MudarTelaCadastro()
+    {
+        loginDTO.Email = "";
+        loginDTO.Senha = "";
+        telaCadastro = !telaCadastro;
+
+    }
+
+    async Task BotaoCadastro()
+    {
+        var resposta = await loginService.FazerCadastro(loginDTO);
+
+        if (resposta == System.Net.HttpStatusCode.Created)
+        {
+            loginDTO.Email = "";
+            loginDTO.Senha = "";
+            telaCadastro = !telaCadastro;
+        }
+        else
+        {
+
+            aviso = "Ocorreu um erro, Tente Novamente!";
+            return;
+        }
+
+
+    }
+
 
     async Task BotaoLogin()
     {

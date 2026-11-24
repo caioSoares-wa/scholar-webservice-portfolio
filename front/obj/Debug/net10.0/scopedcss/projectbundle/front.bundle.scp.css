@@ -671,6 +671,10 @@ main[b-sksv863mt7] {
         display: none;
     }
 
+    .label-voltar[b-xqazf780xr]{
+        cursor: pointer;
+        align-self:center;
+    }
 .mensagem-aviso[b-xqazf780xr] {
     max-width: 380px;
     margin: 16px auto;

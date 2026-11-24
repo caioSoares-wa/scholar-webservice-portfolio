@@ -1,5 +1,4 @@
-﻿using front.DTOs;
-using System.Collections.Generic;
+﻿
 
 namespace api.DTO
 {

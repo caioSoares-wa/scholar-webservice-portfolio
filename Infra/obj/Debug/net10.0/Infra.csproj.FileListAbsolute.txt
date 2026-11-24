@@ -1,7 +1,9 @@
 C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\bin\Debug\net10.0\Infra.deps.json
 C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\bin\Debug\net10.0\Infra.dll
 C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\bin\Debug\net10.0\Infra.pdb
+C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\bin\Debug\net10.0\Application.dll
 C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\bin\Debug\net10.0\Domain.dll
+C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\bin\Debug\net10.0\Application.pdb
 C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\bin\Debug\net10.0\Domain.pdb
 C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\obj\Debug\net10.0\Infra.csproj.AssemblyReference.cache
 C:\Users\Usuario\Desktop\Projetos\EscolaProjeto\Infra\obj\Debug\net10.0\Infra.GeneratedMSBuildEditorConfig.editorconfig

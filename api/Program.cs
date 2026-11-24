@@ -1,3 +1,9 @@
+using Application.Interfaces;
+using Application.Service;
+using Domain.Repositories;
+using Infra.Persistence;
+using Infra.Repositories;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +22,15 @@ builder.Services.AddCors(opt =>
     });
 });
 
+//connection string
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<EscolaDbContext>(opt => opt.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+
+//DI
+
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ISenhaHasher, SenhaHasher>();
 
 var app = builder.Build();
 

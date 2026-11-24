@@ -1,12 +1,10 @@
 ﻿using Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Domain.Repositories
 {
     public interface IUsuarioRepository
     {
         Task<UsuarioEntity?> BuscarUsuarioAsync(string email);
+        Task FazerCadastroAsync(string email, string senha );
     }
 }
