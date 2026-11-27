@@ -16,6 +16,7 @@ builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<UsuarioStateContainer>();
 builder.Services.AddScoped<ResumoHomeService>();
 builder.Services.AddScoped<AlunoPefilService>();
+builder.Services.AddScoped<AdminService>();
 
 
 

@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Application.DTOs;
+using Application.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers
 {
@@ -6,8 +8,18 @@ namespace api.Controllers
     [Route("api")]
     public class AdminController : ControllerBase
     {
-        
+        private readonly IAdminService _adminService;
 
+       
+        public AdminController(IAdminService admin)
+        {
+            _adminService = admin;
+        }
 
+        [HttpPost("api/admin/pegar-usuarios")]
+        public async Task<List<UsuarioDTO>> BuscarTodosUsuarios()
+        {
+
+        }
     }
 }

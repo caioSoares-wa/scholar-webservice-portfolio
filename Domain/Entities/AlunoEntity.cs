@@ -9,7 +9,6 @@ namespace Domain.Entities
     {
         public int Id { get; private set; }
         public int UsuarioId { get; set; }
-        public string Nome { get;  set; } = string.Empty;
         public int Matricula { get; set; }
         public int? TurmaId { get; private set; }
         public TurmaEntity? Turma { get; set; }
@@ -26,27 +25,21 @@ namespace Domain.Entities
         private AlunoEntity() { }
 
 
-        public AlunoEntity(string nome, EnderecoVO end, int matr)
+        public AlunoEntity(int matr)
         {
 
-            AtualizarNome(nome);
-            this.Matricula = matr;
-            this.Endereco = end;
+            this.Matricula = matr;  
             DataDaInscricao = DateTime.UtcNow;
 
         }
 
       
-        public void AtualizarNome(string nome)
+        public void AtualizarEndereco(string logradouro,string complemento,string bairro, string cep)
         {
-            if (string.IsNullOrEmpty(nome))
-            {
-                throw new ArgumentNullException("insira um nome válido.",nameof(nome));
-            }
-
-
-            this.Nome = nome;
+            this.Endereco = new EnderecoVO(logradouro,complemento,bairro,cep);
         }
+
+     
         
 
        

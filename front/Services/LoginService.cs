@@ -29,30 +29,31 @@ namespace front.Services
             {
                 //normalmente o metodo de login volta as credenciais do usuario
                 var usuario = await result.Content.ReadFromJsonAsync<UsuarioDTO>();
+
+                if (usuario == null)
+                {
+                    return new UsuarioDTO();
+
+                }
+
                 return usuario;
             }
             else
             {
 
-            return null;
+
+                return new UsuarioDTO();
             }
 
         }
 
-        public async Task<HttpStatusCode> FazerCadastro(LoginDTO login)
+        public async Task FazerCadastro(LoginDTO login)
         {
 
 
-            HttpResponseMessage result = await _httpClient.PostAsJsonAsync("api/auth/cadastro", login);
+           await _httpClient.PostAsJsonAsync("api/auth/cadastro", login);
 
-            if (result.IsSuccessStatusCode)
-            {
-                return HttpStatusCode.Created;
-            }
-            else
-            {
-                return HttpStatusCode.BadRequest;
-            }
+            
         }
 
     }

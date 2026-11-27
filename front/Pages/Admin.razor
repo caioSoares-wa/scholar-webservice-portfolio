@@ -1,0 +1,32 @@
+﻿@page "/admin"
+
+@inject front.Services.AdminService adminService;
+
+
+<div class="container-principal">
+
+    <div class="container-usuarios" onclick="@MostrarCardGerenciamento">
+        <span>xUsuarios</span>
+
+        @if (cardGerenciamento)
+        {
+
+
+
+        }
+    </div>
+
+
+</div>
+
+@code {
+    private bool cardGerenciamento = false;
+
+    public void MostrarCardGerenciamento()
+    {
+        cardGerenciamento = !cardGerenciamento;
+    }
+
+
+
+}

@@ -7,5 +7,8 @@
         public string Cargo { get; set; } = string.Empty;
 
 
+        public AlunoDTO? Aluno { get; set; }
+        public ProfessorDTO? Professor { get; set; }
+
     }
 }

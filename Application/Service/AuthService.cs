@@ -26,6 +26,7 @@ namespace Application.Service
             {
                 throw new ArgumentNullException("Email ou senha Inválidos.");
             }
+
             senha = _senhaHasher.Hash(senha);
 
             //manda quem o UsuarioRepository os parametros

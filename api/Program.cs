@@ -31,6 +31,7 @@ builder.Services.AddDbContext<EscolaDbContext>(opt => opt.UseMySql(connectionStr
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ISenhaHasher, SenhaHasher>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 var app = builder.Build();
 
