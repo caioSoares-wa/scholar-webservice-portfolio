@@ -14,8 +14,8 @@ namespace Infra.Repositories
         private readonly EscolaDbContext _context;
 
         private readonly ISenhaHasher _senhaHasher;
-    
 
+        Random rnd = new Random();
 
         //injeção de dependencia do "banco"
         public UsuarioRepository(EscolaDbContext context, ISenhaHasher senha)
@@ -36,12 +36,18 @@ namespace Infra.Repositories
                 return null;
             }
 
-            usuario.Aluno = novoUsuario.Aluno;
-            usuario.Email = novoUsuario.Email;
-            usuario.Id = id;
-            usuario.Professor = novoUsuario.Professor;
-          
             
+
+            if (novoUsuario.Aluno != null)
+            {
+                usuario.DefinirComoAluno(novoUsuario.Aluno);
+
+            }else if (novoUsuario.Professor != null)
+            {
+
+                usuario.DefinirComoProfessor(novoUsuario.Professor);
+
+            }
 
 
             await _context.SaveChangesAsync();
@@ -82,8 +88,12 @@ namespace Infra.Repositories
 
         }
 
-        public async Task<bool> FazerCadastroAsync(string email, string senha)
+        public async Task<bool> FazerCadastroAsync(string email, string senha, string? nome)
         {
+            
+
+           
+
             //normalização do email tirando espaço e colocando em minusculo
             email = email.Trim().ToLower();
 
@@ -92,26 +102,35 @@ namespace Infra.Repositories
                 
             var emailBanco = await _context.Usuario.FirstOrDefaultAsync(u => u.Email == email);
 
-         
-
-            //se tiver manda exeção 
+            //se tiver manda false
                 if (emailBanco != null)
                 {
-                return false;
+                    throw new Exception("Verifique suas credenciais.");
+           
                 }
-                
-                //criando a entidade(model/ domain)
-                    UsuarioEntity novoUsuario = new UsuarioEntity();
 
-                //passando a senha e o email
-                    novoUsuario.Email = email;
-                    novoUsuario.SenhaHash = senha;
-                
+            string nomeUsuarioGenerico;
+
+            if (nome == null)
+            {
+                nomeUsuarioGenerico = "usuario" + (rnd.Next());
+            }
+            else
+            {
+                nomeUsuarioGenerico = nome;
+            }
+
+            //criando a entidade(model/ domain)
+            UsuarioEntity usuario = UsuarioEntity.CriarUsuario(nomeUsuarioGenerico,email);
+
+
+            usuario.MudarSenha(senha);
+              
                 
                 //adicionando no contexto do banco
-                    await _context.Usuario.AddAsync(novoUsuario);
+            await _context.Usuario.AddAsync(usuario);
                 //salvando
-                    await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
 
             return true;
@@ -138,7 +157,7 @@ namespace Infra.Repositories
         {
             
 
-            var usuarioBanco = await _context.Usuario.FirstOrDefaultAsync(u => u.Id == id);
+            var usuarioBanco = await _context.Usuario.Include(u => u.Professor).Include(u => u.Aluno).FirstOrDefaultAsync(u => u.Id == id);
             if (usuarioBanco == null)
             {
                 return false;
@@ -147,12 +166,22 @@ namespace Infra.Repositories
 
             if (cargo == CargoEnum.PROFESSOR)
             {
-                usuarioBanco.Professor = new ProfessorEntity() {};
+
+                var professor = ProfessorEntity.CriarProfessor();
+
+                usuarioBanco.DefinirComoProfessor(professor);
+
+                await _context.SaveChangesAsync();
+
                 return true;
             }
             else if(cargo == CargoEnum.ALUNO)
             {
-                usuarioBanco.Aluno = new AlunoEntity( usuarioBanco.Aluno.Matricula);
+                var aluno = AlunoEntity.CriarAluno(rnd.Next());
+
+                usuarioBanco.DefinirComoAluno(aluno);
+
+                await _context.SaveChangesAsync();
                 return true;
             }
 
@@ -160,5 +189,11 @@ namespace Infra.Repositories
             return true;
 
         }
+
+        public async Task SalvarAsync()
+        {
+            await _context.SaveChangesAsync();
+        }
+
     }
 }

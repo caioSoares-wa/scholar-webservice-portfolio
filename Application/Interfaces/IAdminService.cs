@@ -13,5 +13,7 @@ namespace Application.Interfaces
         Task <bool> RemoverUsuarioId(int id);
         Task<bool> AtualizarUsuario(int id, UsuarioDTO novoUsuario);
 
+        Task AtualizarSenha(int id, AlterarSenhaDTO dto);
+
     }
 }

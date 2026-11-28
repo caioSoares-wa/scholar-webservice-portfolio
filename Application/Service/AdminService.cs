@@ -1,8 +1,7 @@
 ﻿using Application.DTOs;
-using Application.Enums;
 using Application.Interfaces;
 using Domain.Entities;
-using Domain.Enums;
+
 using Domain.Repositories;
 
 
@@ -12,25 +11,58 @@ namespace Application.Service
     {
 
         private readonly IUsuarioRepository _usuarioRepository;
+        private readonly ISenhaHasher _senhaHasher;
 
-        public AdminService(IUsuarioRepository repository) {
+        public AdminService(IUsuarioRepository repository, ISenhaHasher senhaHasher )
+        {
             _usuarioRepository = repository;
+            _senhaHasher = senhaHasher;
         }
 
+        public async Task AtualizarSenha(int id, AlterarSenhaDTO dto)
+        {
 
+            if (dto.NovaSenha !=  dto.ConfirmarSenha )
+            {
+                throw new Exception("As senhas não conferem.");
+            }
+
+            var usuario = await _usuarioRepository.BuscarUsuarioByIdAsync(id);
+
+            if (usuario == null)
+            {
+
+                throw new Exception("Usuario não encontrado.");
+
+            }
+
+            if (!_senhaHasher.Verificar(dto.SenhaAtual, usuario.SenhaHash ))
+            {
+
+                throw new Exception("Credenciais inválidas.");
+                
+            }
+
+            usuario.MudarSenha(dto.NovaSenha);
+
+            await _usuarioRepository.SalvarAsync();
+        }
 
         public async Task<bool> AtualizarUsuario(int id, UsuarioDTO novoUsuario)
         {
-            var novoU = new UsuarioEntity()
-            {
-                Aluno = new AlunoEntity(novoUsuario.Aluno.Matricula)
-                {
-                    DataDaInscricao = novoUsuario.Aluno.DataDaInscricao,
-                    DataDaValidadeDaInscricao = novoUsuario.Aluno.DataDaValidadeDaInscricao,
-                    
-                },
 
-            };
+
+            var novoU = UsuarioEntity.CriarUsuario(novoUsuario.Nome,novoUsuario.Email);
+
+            if (novoU.Aluno != null)
+            {
+                if (novoUsuario.Aluno == null)
+                {
+                    throw new Exception("Por favor insira um aluno válido.");
+                }
+               
+                novoU.DefinirComoAluno(AlunoEntity.CriarAluno(novoUsuario.Aluno.Matricula));
+            }
 
             var usuario = await _usuarioRepository.AtualizarUsuarioAsync(id,novoU);
 

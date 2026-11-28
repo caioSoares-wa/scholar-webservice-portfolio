@@ -19,7 +19,9 @@ namespace api.Controllers
         [HttpPost("api/admin/pegar-usuarios")]
         public async Task<List<UsuarioDTO>> BuscarTodosUsuarios()
         {
+            var usuarios = await _adminService.BuscarTodosUsuarios();
 
+            return usuarios;
         }
     }
 }
