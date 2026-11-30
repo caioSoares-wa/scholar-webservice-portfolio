@@ -9,8 +9,8 @@ namespace Application.Interfaces
 {
     public interface IAuthService
     {
-        Task<UsuarioDTO> FazerLogin(string email, string senha );
-        Task FazerCadastro(string email,string senha);
+        Task<LoginResponseDTO> FazerLoginAsync(string email, string senha );
+        Task  FazerCadastroAsync(string email,string senha,string? nome);
 
     }
 }

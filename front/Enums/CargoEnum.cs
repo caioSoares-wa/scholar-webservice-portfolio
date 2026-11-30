@@ -2,6 +2,6 @@
 {
     public enum CargoEnum
     {
-        PROFESSOR, ALUNO, ADMIN
+        NAOLISTADO, PROFESSOR, ALUNO, ADMIN
     }
 }

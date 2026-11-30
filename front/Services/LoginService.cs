@@ -11,6 +11,7 @@ namespace front.Services
         //injeção de dependencia do httpclient
         private readonly HttpClient _httpClient;
 
+
         public LoginService( HttpClient http)
         {
             _httpClient = http;
@@ -47,11 +48,21 @@ namespace front.Services
 
         }
 
-        public async Task FazerCadastro(LoginDTO login)
+        public async Task<HttpStatusCode> FazerCadastro(LoginDTO login)
         {
 
 
-           await _httpClient.PostAsJsonAsync("api/auth/cadastro", login);
+           var result = await _httpClient.PostAsJsonAsync("api/auth/cadastro", login);
+
+
+            if (result.IsSuccessStatusCode)
+            {
+                return HttpStatusCode.Created;
+            }
+            else
+            {
+                return HttpStatusCode.BadRequest;
+            }
 
             
         }

@@ -1,7 +1,7 @@
 ﻿using Application.DTOs;
 using Application.Interfaces;
 using Domain.Entities;
-
+using Domain.Enums;
 using Domain.Repositories;
 
 
@@ -106,7 +106,7 @@ namespace Application.Service
                                 ProfessorId = usuario.Aluno.Turma.ProfessorId
                             },
                         },
-                        Cargo = Application.Enums.CargoEnum.ALUNO,
+                        Cargo = CargoEnum.ALUNO,
                         Nome = usuario.Nome,
                         Id = usuario.Id,
                         Professor = null
@@ -122,7 +122,7 @@ namespace Application.Service
                     {
 
                         Id = usuario.Id,
-                        Cargo = Application.Enums.CargoEnum.PROFESSOR,
+                        Cargo = CargoEnum.PROFESSOR,
                         Professor = new ProfessorDTO()
                         {
                             UsuarioId = usuario.Id,
@@ -173,21 +173,21 @@ namespace Application.Service
             return result;
         }
 
-        public async Task<bool> VincularUsuario(int id, Application.Enums.CargoEnum cargo)
+        public async Task<bool> VincularUsuario(int id, CargoEnum cargo)
         {
 
-            Domain.Enums.CargoEnum cargoEnum;
+            CargoEnum cargoEnum;
 
             switch (cargo)
             {
-                case Application.Enums.CargoEnum.PROFESSOR:
-                    cargoEnum = Domain.Enums.CargoEnum.PROFESSOR;
+                case CargoEnum.PROFESSOR:
+                    cargoEnum = CargoEnum.PROFESSOR;
                     break;
-                case Application.Enums.CargoEnum.ALUNO:
-                    cargoEnum = Domain.Enums.CargoEnum.ALUNO;
+                case CargoEnum.ALUNO:
+                    cargoEnum = CargoEnum.ALUNO;
                     break;
-                case Application.Enums.CargoEnum.ADMIN:
-                    cargoEnum = Domain.Enums.CargoEnum.ADMIN;
+                case CargoEnum.ADMIN:
+                    cargoEnum = CargoEnum.ADMIN;
                     break;
 
                 default:

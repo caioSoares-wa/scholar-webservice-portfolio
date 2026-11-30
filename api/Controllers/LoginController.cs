@@ -1,6 +1,7 @@
 ﻿
 using Application.Interfaces;
 using front.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -11,18 +12,30 @@ namespace api.Controllers
     public class LoginController : ControllerBase
     {
 
-        public readonly IAuthService _authService;
+        private readonly IAuthService _authService;
 
         public LoginController(IAuthService auth)
         {
             _authService = auth;
+            
         }
 
         [HttpPost]
         [Route("login")]
-        public async Task<ActionResult<UsuarioDTO>> EfetuarLogin([FromBody] LoginDTO login)
+        public async Task<ActionResult<LoginResponseDTO>> EfetuarLogin([FromBody] LoginDTO login)
         {
-           var usuarioInfo = await _authService.FazerLogin(login.Email, login.Senha);
+
+            if (login == null)
+            {
+                return BadRequest();
+            }
+
+
+
+            var usuarioInfo = await _authService.FazerLoginAsync(login.Email, login.Senha);
+
+
+
 
             return Ok(usuarioInfo);
         }
@@ -33,7 +46,7 @@ namespace api.Controllers
         {
             try
             {
-                await _authService.FazerCadastro(login.Email, login.Senha);
+                await _authService.FazerCadastroAsync(login.Email, login.Senha, login?.Nome);
 
 
                 return Created();
@@ -44,7 +57,13 @@ namespace api.Controllers
 
 
         }
-        
+
+        [HttpPost("alterar-senha")]
+        [Authorize]
+        public async Task<ActionResult> AlterarSenha()
+        {
+            return Ok();
+        }
     }
 
 

@@ -3,8 +3,12 @@ using Application.Service;
 using Domain.Repositories;
 using Infra.Persistence;
 using Infra.Repositories;
+using Infra.Services;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +36,44 @@ builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ISenhaHasher, SenhaHasher>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+
+//Configurando JWT Bearer
+//acionando o metodo autenticação
+builder.Services.AddAuthentication(options =>
+{
+
+    options.DefaultAuthenticateScheme = BearerTokenDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = BearerTokenDefaults.AuthenticationScheme;
+
+}).AddJwtBearer(options =>
+{
+    var configuration = builder.Configuration;
+
+    var tokenKey = Encoding.UTF8.GetBytes(configuration["JwtSettings:SecretKey"] ?? string.Empty );
+
+
+    options.TokenValidationParameters = new TokenValidationParameters()
+    {
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero,
+        ValidateAudience = true,
+        ValidAudience = configuration["JwtSettings:Audience"],
+        ValidateIssuer = true,
+        ValidIssuer = configuration["JwtSettings:Issuer"],
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(tokenKey),
+
+
+
+
+    };
+});
+
+builder.Services.AddAuthorization();
+
+
 
 var app = builder.Build();
 
@@ -44,7 +86,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseCors("AllowFront"); 
+app.UseCors("AllowFront");
+
+//autenticação antes de autorização
+app.UseAuthentication();
 
 app.UseAuthorization();
 

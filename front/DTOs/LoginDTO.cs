@@ -11,6 +11,8 @@ namespace front.DTOs
         [Required(ErrorMessage = "Senha é obrigatória.")]
         [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter no mínimo 8 digítos")]
         public string Senha { get; set; } = string.Empty;
+
+        public string Nome { get; set; }  = string.Empty;
         public bool LembrarDeMim { get; set; }
     }
 }
