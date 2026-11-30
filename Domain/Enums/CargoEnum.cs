@@ -6,6 +6,6 @@ namespace Domain.Enums
 {
     public enum CargoEnum
     {
-        PROFESSOR,ALUNO,ADMIN
+        NAOLISTADO,PROFESSOR,ALUNO,ADMIN
     }
 }

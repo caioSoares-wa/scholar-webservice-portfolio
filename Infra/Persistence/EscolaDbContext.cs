@@ -1,8 +1,5 @@
 ﻿using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 
 namespace Infra.Persistence
@@ -77,19 +74,15 @@ namespace Infra.Persistence
 
 
 
+
+
             modelBuilder.Entity<TurmaEntity>(
                 entity =>
                 {
                     //define o id Da turma
                     entity.HasKey( a => a.Id);
 
-                    //uma turma tem um professor
-                    entity.HasOne(t => t.ProfessorResponsavel)
-                    //com muitas turmas 
-                    .WithMany(p => p.TurmasResponsaveis)
-                    //chave estrangeira ID do professor na classe turma
-                    .HasForeignKey(t => t.ProfessorId);
-                    
+
                     //turma tem muitos alunos
                     entity.HasMany( t=>t.Alunos)
                     //com uma turma cada um
@@ -106,18 +99,30 @@ namespace Infra.Persistence
             {
                 entity.HasKey( u => u.Id );
 
-                entity.HasOne(u => u.Professor).WithOne().HasForeignKey<ProfessorEntity>(u => u.UsuarioId).IsRequired(false).OnDelete(DeleteBehavior.Cascade);
-                entity.HasOne(u => u.Aluno).WithOne().HasForeignKey<AlunoEntity>(u => u.UsuarioId).IsRequired(false).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(u => u.Professor).WithOne().HasForeignKey<ProfessorEntity>(u => u.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(u => u.Aluno).WithOne().HasForeignKey<AlunoEntity>(u => u.UsuarioId).OnDelete(DeleteBehavior.Cascade);
 
 
                 entity.Property(u => u.Email).HasMaxLength(255);
                 entity.HasIndex(u => u.Email).IsUnique();
+
+                entity.Property(u => u.Cargo).HasConversion<string>();
 
 
 
 
             });
 
+
+            modelBuilder.Entity<ProfessorEntity>(entity => {
+
+                entity.HasKey(p => p.Id);
+
+
+
+                entity.HasMany(p => p.TurmasResponsaveis).WithOne().HasForeignKey(t => t.ProfessorId).IsRequired(false).OnDelete(DeleteBehavior.SetNull); 
+            
+            });
         }
 
 

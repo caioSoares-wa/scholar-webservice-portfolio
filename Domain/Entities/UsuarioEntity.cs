@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -10,6 +11,8 @@ namespace Domain.Entities
         public string Nome { get; private set; } = string.Empty;
         public string Email { get; private set; } = string.Empty;
         public string SenhaHash { get; private set; } = string.Empty;   
+
+        public CargoEnum Cargo { get; private set; } 
        
  
         public AlunoEntity? Aluno { get; private set; }
@@ -82,6 +85,16 @@ namespace Domain.Entities
 
             SenhaHash = senhaHash;
 
+        }
+
+        public void AlterarCargo(CargoEnum cargo)
+        {
+            if (cargo == Cargo )
+            {
+                throw new Exception("Insira um cargo válido.");
+            }
+
+            Cargo = cargo;
         }
 
     }

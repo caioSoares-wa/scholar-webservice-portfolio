@@ -30,18 +30,14 @@ namespace Infra.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("DataDaInscricao")
+                    b.Property<DateTime?>("DataDaInscricao")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<DateTime>("DataDaValidadeDaInscricao")
+                    b.Property<DateTime?>("DataDaValidadeDaInscricao")
                         .HasColumnType("datetime(6)");
 
                     b.Property<int>("Matricula")
                         .HasColumnType("int");
-
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasColumnType("longtext");
 
                     b.Property<string>("NotaExtra")
                         .HasColumnType("longtext");
@@ -78,10 +74,6 @@ namespace Infra.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
                     b.Property<int>("UsuarioId")
                         .HasColumnType("int");
 
@@ -104,7 +96,7 @@ namespace Infra.Migrations
                     b.Property<int>("NumeroSala")
                         .HasColumnType("int");
 
-                    b.Property<int>("ProfessorId")
+                    b.Property<int?>("ProfessorId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -122,10 +114,18 @@ namespace Infra.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Cargo")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<string>("SenhaHash")
                         .IsRequired()
@@ -149,7 +149,8 @@ namespace Infra.Migrations
                     b.HasOne("Domain.Entities.UsuarioEntity", null)
                         .WithOne("Aluno")
                         .HasForeignKey("Domain.Entities.AlunoEntity", "UsuarioId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.OwnsOne("Domain.ValueObjects.EnderecoVO", "Endereco", b1 =>
                         {
@@ -195,18 +196,16 @@ namespace Infra.Migrations
                     b.HasOne("Domain.Entities.UsuarioEntity", null)
                         .WithOne("Professor")
                         .HasForeignKey("Domain.Entities.ProfessorEntity", "UsuarioId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Entities.TurmaEntity", b =>
                 {
-                    b.HasOne("Domain.Entities.ProfessorEntity", "ProfessorResponsavel")
+                    b.HasOne("Domain.Entities.ProfessorEntity", null)
                         .WithMany("TurmasResponsaveis")
                         .HasForeignKey("ProfessorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("ProfessorResponsavel");
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Domain.Entities.ProfessorEntity", b =>

@@ -8,7 +8,7 @@ namespace Domain.Entities
     {
         public int Id { get; private set; }
         public int NumeroSala { get; private set; }
-        public int ProfessorId { get; private set; }
+        public int? ProfessorId { get; private set; }
         public List<AlunoEntity> Alunos { get; private set; } = new();
 
 
@@ -84,5 +84,10 @@ namespace Domain.Entities
             Alunos.Remove(aluno); 
         }
 
+
+        public void RemoverProfessorTurma()
+        {
+            ProfessorId = null;
+        }
     }
 }

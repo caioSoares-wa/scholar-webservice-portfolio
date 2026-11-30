@@ -60,7 +60,7 @@ namespace Infra.Repositories
         {
 
 
-            var usuarios = await _context.Usuario.ToListAsync();
+            var usuarios = await _context.Usuario.Include(u => u.Aluno).Include(u=> u.Professor).ToListAsync();
 
             if (!usuarios.Any())
             {

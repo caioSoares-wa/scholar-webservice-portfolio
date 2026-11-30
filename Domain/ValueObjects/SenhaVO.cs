@@ -7,5 +7,6 @@ namespace Domain.ValueObjects
     public class SenhaVO
     {
 
+        
     }
 }

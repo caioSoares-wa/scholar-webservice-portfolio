@@ -8,7 +8,7 @@ namespace Domain.Entities
     {
         public int Id { get; private set; }
         public int UsuarioId { get; private set; }
-        public List<TurmaEntity?> TurmasResponsaveis { get; private set; } = new();
+        public List<TurmaEntity> TurmasResponsaveis { get; private set; } = new();
 
 
 
