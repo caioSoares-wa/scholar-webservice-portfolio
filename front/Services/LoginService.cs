@@ -20,7 +20,7 @@ namespace front.Services
 
 
         //metodo pra fazer login (loginDTO tem email, senha e um bool pra lembrar)
-        public async Task<UsuarioDTO> FazerLogin(LoginDTO login)
+        public async Task<LoginResponseDTO?> FazerLogin(LoginDTO login)
         {
             // aqui to fazendo um post como json passando o objeto login  e recebendo um response de volta
             HttpResponseMessage result = await _httpClient.PostAsJsonAsync("api/auth/login", login);
@@ -29,11 +29,11 @@ namespace front.Services
             if (result.IsSuccessStatusCode)
             {
                 //normalmente o metodo de login volta as credenciais do usuario
-                var usuario = await result.Content.ReadFromJsonAsync<UsuarioDTO>();
+                var usuario = await result.Content.ReadFromJsonAsync<LoginResponseDTO>();
 
                 if (usuario == null)
                 {
-                    return new UsuarioDTO();
+                    return null;
 
                 }
 
@@ -43,29 +43,12 @@ namespace front.Services
             {
 
 
-                return new UsuarioDTO();
+                return null;
             }
 
         }
 
-        public async Task<HttpStatusCode> FazerCadastro(LoginDTO login)
-        {
-
-
-           var result = await _httpClient.PostAsJsonAsync("api/auth/cadastro", login);
-
-
-            if (result.IsSuccessStatusCode)
-            {
-                return HttpStatusCode.Created;
-            }
-            else
-            {
-                return HttpStatusCode.BadRequest;
-            }
-
-            
-        }
+       
 
     }
 }

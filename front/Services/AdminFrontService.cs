@@ -4,13 +4,13 @@ using System.Net.Http.Json;
 
 namespace front.Services
 {
-    public class AdminService
+    public class AdminFrontService
     {
 
         private readonly HttpClient _httpClient;
 
 
-        public AdminService(HttpClient httpClient)
+        public AdminFrontService(HttpClient httpClient)
         {
             _httpClient = httpClient;
         }
@@ -45,7 +45,13 @@ namespace front.Services
         }
 
         
-        
+        public async Task CadastrarUsuario(LoginDTO loginDTO)
+        {
+            var result = await _httpClient.PostAsJsonAsync("api/admin/cadastrar-usuario", loginDTO);
+
+            result.EnsureSuccessStatusCode();
+        }
+
 
         public async Task<UsuarioDTO> AtualizarUsuario(int idUsuario,UsuarioDTO novoUsuario)
         {

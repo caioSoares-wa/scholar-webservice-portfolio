@@ -1,53 +1,22 @@
 ﻿@page "/login"
 @using front.Layout;
 @using front.DTOs;
+@using front.Enums;
 @inject front.StateContainers.UsuarioStateContainer estadoUsuario;
 @inject front.Services.LoginService loginService;
 @inject NavigationManager navigationManager;
 @layout LoginLayout;
 
 
-@if ( telaCadastro)
-{
+
+
     <div class="card-principal">
 
-        @*Substitui o form do HTML, vantagem dele para o hrml é que ele retem o clique e so deixa avançar via OnValidSubmit*@
-        <EditForm class="form" Model="@loginDTO" OnValidSubmit="BotaoCadastro">
-
-            @*Le as anotações de validação que coloquei na DTO,sem ele o blazor n sabe as regras checadas*@
-            <DataAnnotationsValidator></DataAnnotationsValidator>
-
-            @*Exibe uma lista de erros encontrado no formulario,tudo como uma lista*@
-            <ValidationSummary></ValidationSummary>
-
-            <div class="container-email">
-                <label class="label-email">
-                    Email
-                </label>
-
-                @* InputText do blazor, a diferença dele é que el usa funções blazor e é otimizado pro C#(como o @bindValue)*@
-                <InputText id="email" class="form-email" @bind-Value="loginDTO.Email"></InputText>
-
-            </div>
-            <div class="container-senha">
-                <label class="label-senha">
-                    Senha
-                </label>
-
-                <InputText id="senha" type="password" class="form-senha" @bind-Value="loginDTO.Senha"></InputText>
-            </div>
-
-            <button class="botao-submit" type="submit">Cadastrar</button>
-            <label class="label-voltar" onclick="@MudarTelaCadastro" >Voltar</label>
-
-        </EditForm>
-    </div>
-
-}
-else
-{
+        <div class="container-label-login">
+            <label class="label-login">Login</label>
+        </div>
     
-    <div class="card-principal">
+
 
         @*Substitui o form do HTML, vantagem dele para o hrml é que ele retem o clique e so deixa avançar via OnValidSubmit*@
         <EditForm class="form" Model="@loginDTO" OnValidSubmit="BotaoLogin">
@@ -84,11 +53,11 @@ else
                     <label onclick="@MudarEstadoCheck">Lembrar de mim</label>
                 </div>
                <button class="botao-submit" type="submit">Entrar</button>
-               <button class="botao-submit" onclick="@MudarTelaCadastro" type="button">Cadastrar</button>
+              
 
         </EditForm>
     </div>
-}
+
  
 @if (!string.IsNullOrEmpty(aviso))
 {
@@ -99,65 +68,73 @@ else
 
 @code {
 
+    private bool isAdmin = false;
 
-    private bool telaCadastro = false;
 
 
     private LoginDTO loginDTO = new LoginDTO();
 
-    public string aviso = string.Empty;
+    private string aviso = string.Empty;
 
     private void MudarEstadoCheck()
     {
         loginDTO.LembrarDeMim = !loginDTO.LembrarDeMim;
     }
+
     private void MudarTelaCadastro()
     {
         loginDTO.Email = "";
         loginDTO.Senha = "";
-        telaCadastro = !telaCadastro;
-
-    }
-
-    async Task BotaoCadastro()
-    {
-        var resposta = await loginService.FazerCadastro(loginDTO);
-
-        if (resposta == System.Net.HttpStatusCode.Created)
-        {
-            loginDTO.Email = "";
-            loginDTO.Senha = "";
-            
-            telaCadastro = !telaCadastro;
-        }
-        else
-        {
-
-            aviso = "Ocorreu um erro, Tente Novamente!";
-            return;
-        }
-
 
     }
 
 
     async Task BotaoLogin()
     {
-      
-            var resposta =  await loginService.FazerLogin(loginDTO);    
-            if (resposta == null)
-            {
-                aviso = "Valor inválido, Tente novamente!";
-                return;
-            }
-            estadoUsuario.SalvarUsuario(resposta);
-            ConcluirCadastro();
-       
+
+        var resposta =  await loginService.FazerLogin(loginDTO);    
+
+        if (resposta == null)
+        {
+            aviso = "Verifique suas credencias e tente novamente!";
+            return;
+        }
+
+
+
+        if (resposta.Cargo == CargoEnum.ADMIN)
+        {
+            isAdmin = true;
+        }
+
+
+        estadoUsuario.GuardarTokenLocal(resposta.Token);
+        estadoUsuario.SalvarUsuario(resposta);
+
+
+        ConcluirLogin();
+
+
+        return;
     }
 
-    private void ConcluirCadastro()
+    private void ConcluirLogin()
+
     {
-        navigationManager.NavigateTo("/");
+        if(isAdmin){
+            navigationManager.NavigateTo("/admin");
+        }
+        else
+        {
+
+            navigationManager.NavigateTo("/");
+
+        }
+
     }
+
+
+
+ 
 
 }

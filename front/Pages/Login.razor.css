@@ -121,3 +121,14 @@
     font-size: 14px;
     text-align: center;
 }
+
+.container-label-login{
+ 
+    text-align:center;
+}
+
+.label-login{
+    
+    padding-bottom: 15px;
+   font-size: 20px;
+}

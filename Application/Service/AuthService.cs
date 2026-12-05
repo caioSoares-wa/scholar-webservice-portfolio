@@ -26,31 +26,11 @@ namespace Application.Service
         }
 
 
-      
-
-        //preparando o cadastro
-        public async Task FazerCadastroAsync(string email, string senha, string? nome)
-        {
-            //verifica se algum dos dois é nulo de algum jeito
-
-
-            if (email == null || senha == null)
-            {
-                throw new ArgumentNullException("Email ou senha Inválidos.");
-            }
-
-
-
-            senha = _senhaHasher.Hash(senha);
-
-            //manda quem o UsuarioRepository os parametros
-            await _usuarioRepository.FazerCadastroAsync(email, senha, nome);
-
-
-        }
+     
 
         public async Task<LoginResponseDTO> FazerLoginAsync(string email, string senha)
         {
+            
 
             var usuarioBanco = await _usuarioRepository.BuscarUsuarioAsync(email);
 
@@ -68,6 +48,19 @@ namespace Application.Service
                 if (usuarioBanco.Aluno != null)
                 {
                     usuario.Cargo = CargoEnum.ALUNO;
+
+                    var turma = new TurmaDTO();
+
+                    if(usuarioBanco.Aluno.Turma != null)
+                    {
+                        turma.Id = usuarioBanco.Aluno.Turma.Id;
+                        turma.NumeroSala = usuarioBanco.Aluno.Turma.NumeroSala;
+                        turma.ProfessorId = usuarioBanco.Aluno.Turma.ProfessorId;
+
+
+                    }
+                    
+
                     usuario.Aluno = new AlunoDTO()
                     {
                         DataDaInscricao = usuarioBanco.Aluno.DataDaInscricao,
@@ -85,14 +78,8 @@ namespace Application.Service
                         NotaExtra = usuarioBanco.Aluno.NotaExtra,
                         NotasMaterias = usuarioBanco.Aluno.NotasMaterias,
                         NotasTrabalhos = usuarioBanco.Aluno.NotasTrabalhos,
-                        Turma = new TurmaDTO()
-                        {
-                            Id = usuarioBanco.Aluno.Turma.Id,
-                            NumeroSala = usuarioBanco.Aluno.Turma.NumeroSala,
-                            ProfessorId = usuarioBanco.Aluno.Turma.ProfessorId
-
-
-                        },
+                        Turma = turma,
+                       
 
 
 

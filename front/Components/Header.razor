@@ -9,69 +9,84 @@
             imagem logo escola
         </a>
 
-        <div class="usuario-info">
+        @if (estadoUsuario.Usuario != null)
+        {
             
-            <label>
-                @estadoUsuario?.Usuario?.Cargo
-            </label>
+        
+            <div class="usuario-info">
+                @if (estadoUsuario.Usuario.Cargo != Enums.CargoEnum.NAOLISTADO)
+                {
+            
+                @if (estadoUsuario.Usuario != null)
+                {
+                    <label>
+                         @estadoUsuario.Usuario.Cargo
+                    </label>
+                
+                }
+                @if (temNotificacao)
+                {
+                    <div class="container-notificacao">
+                        <i class="fa-solid fa-bell icone-sino-ativo"></i>
+                        <span class="badge-contador">3</span>
+                    </div>
 
-            @if (temNotificacao)
-            {
-                <div class="container-notificacao">
-                    <i class="fa-solid fa-bell icone-sino-ativo"></i>
-                    <span class="badge-contador">3</span>
-                </div>
-
-            }
-            else
-            {
-                <div class="container-notificacao">
-                    <i class="fa-regular fa-bell icone-sino-inativo"></i>
-                </div>
-            }
+                }
+                else
+                {
+                    <div class="container-notificacao">
+                        <i class="fa-regular fa-bell icone-sino-inativo"></i>
+                    </div>
+                }
           
+            }
 
         
 
 
-            <div class="menu-usuario">
-                <a>
-                    imagem usuário
-                </a>
-
-                <div class="container-icone-dropdown">
-                    <a @onclick="AlternarDropdown">
-                        <i class="fa-solid fa-caret-down img-dropdown @(exibirDropdown ? "aba-ativa" : "")"></i>
+          
+                <div class="menu-usuario">
+                    <a>
+                        imagem usuário
                     </a>
-                    @if (exibirDropdown)
-                    {
-                        <div class="dropdown-menu-usuario">
-                            <div class="dropdown-header">
-                                @if (estadoUsuario?.Usuario?.Cargo?.ToLower() == "professor")
-                                {
-                                    <span>Meus Alunos</span>
-                                    <span>Minha Turma</span>
-                                }
-                                else
-                                {
-                                    <span>Meu Perfil</span>
-                                    <span>Meu Rendimento</span>
-                                    <span>Minha Turma</span>   
-                                }
 
+                    <div class="container-icone-dropdown">
+                        <a @onclick="AlternarDropdown">
+                            <i class="fa-solid fa-caret-down img-dropdown @(exibirDropdown ? "aba-ativa" : "")"></i>
+                        </a>
+                        @if (exibirDropdown)
+                        {
+                            <div class="dropdown-menu-usuario">
+                                <div class="dropdown-header">
+                                    @if (estadoUsuario?.Usuario.Cargo == Enums.CargoEnum.PROFESSOR)
+                                    {
+                                        <span>Meus Alunos</span>
+                                        <span>Minha Turma</span>
+                                    }
+                                    else if (estadoUsuario?.Usuario.Cargo == Enums.CargoEnum.ALUNO)
+                                    {
+                                        <span>Meu Perfil</span>
+                                        <span>Meu Rendimento</span>
+                                        <span>Minha Turma</span>   
+                                    }
+                                    else
+                                    {
+                                        <span>Meu Perfil</span>                           
+                                    }
+
+                                </div>
+                                <div class="dropdown-divider"></div>
+
+                                <button class="botao-sair-dropdown" @onclick="FazerLogout">Sair</button>
                             </div>
-                            <div class="dropdown-divider"></div>
-
-                            <button class="botao-sair-dropdown" @onclick="FazerLogout">Sair</button>
-                        </div>
-                    }
-                </div>
+                        }
+                    </div>
 
                 
+                </div>
+
             </div>
-
-        </div>
-
+        }
     </div>
 
     <div class="cabecalho-secundario">
@@ -90,6 +105,7 @@
     private bool temNotificacao = true;
 
 
+  
 
 
     private void AlternarDropdown()

@@ -15,5 +15,13 @@
         public Dictionary<string, int> NotasTrabalhos { get; set; } = new();
         public Dictionary<string, int> NotasMaterias { get; set; } = new();
         public Dictionary<string, int>? NotaExtra { get; set; }
+
+        public int Trabalhos { get; set; }
+        public int DiasAteAProximaProva { get; set; }
+        public int Presenca { get; set; }
+        public List<AulasDTO>? ProximasAulas { get; set; }
+        public List<AulasDTO>? AtividadesPendentes { get; set; }
+
+        public Dictionary<DateOnly, List<EventoCalendarioDTO>> EventoCalendario { get; set; } = new();
     }
 }

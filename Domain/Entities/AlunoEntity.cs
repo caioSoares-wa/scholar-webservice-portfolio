@@ -1,5 +1,4 @@
-﻿using Domain.ValueObjects;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,34 +10,40 @@ namespace Domain.Entities
         public int UsuarioId { get; private set; }
         public int Matricula { get; private set; }
         public int? TurmaId { get; private set; }
-        public TurmaEntity? Turma { get; private set; }
         public DateTime? DataDaInscricao { get; private set; } 
-        public DateTime? DataDaValidadeDaInscricao { get; private set; } 
-        public EnderecoVO Endereco { get; private set; } 
+        public DateTime? DataDaValidadeDaInscricao { get; private set; }
 
-        public Dictionary<string, int> NotasTrabalhos { get; private set; } = new();
-        public Dictionary<string, int> NotasMaterias { get; private set; } = new();
-        public Dictionary<string, int>? NotaExtra { get; private set; } = new();
+        public string Logradouro { get;private set; } = string.Empty;
+        public string Complemento { get; private set; } = string.Empty;
+        public string Bairro { get; private set; } = string.Empty;
+        public string CEP { get; private set; } = string.Empty;
 
-        
+
 
         private AlunoEntity() { }
 
 
-        public static AlunoEntity CriarAluno(int matricula)
+        public static AlunoEntity CriarAluno(int matricula, int usuarioID)
         {
+            if (usuarioID <= 0)
+            {
+                throw new Exception("Id do usuário inválido.");
+            }
 
-            
+            var dataAgora = DateTime.UtcNow;
 
             return new AlunoEntity()
             {
                 Matricula = matricula,
-             
+                DataDaInscricao = dataAgora,
+                UsuarioId = usuarioID,
 
             };
 
         }
 
+
+       
         
 
         public void AlterarMatricula(int novaMatricula)
@@ -47,11 +52,6 @@ namespace Domain.Entities
             Matricula = novaMatricula;
         }
 
-
-        public void AtualizarEndereco(string logradouro,string complemento,string bairro, string cep)
-        {
-            this.Endereco = new EnderecoVO(logradouro,complemento,bairro,cep);
-        }
 
         
         public void AlterarTurmaId(int id)
@@ -69,60 +69,47 @@ namespace Domain.Entities
         }
 
 
-        public void AdicionarNotasTrabalho(string descricao, int nota)
+      
+
+        public void MudarLogradouro( string novoLogradouro)
         {
-            if (string.IsNullOrWhiteSpace(descricao) || descricao == null)
+            if (string.IsNullOrWhiteSpace(novoLogradouro))
             {
-                throw new Exception("Adicione uma descrição.");
+                throw new Exception("Insira um valor válido.");
             }
 
-            if (nota == 0 || nota < 0)
-            {
-                throw new Exception("Adicione uma nota válida.");
-            }
-
-            NotasTrabalhos.Add(descricao,nota);
+            Logradouro = novoLogradouro;
         }
-
-        public void AdicionarNotasMaterias(string descricao, int nota)
+        public void MudarComplemento(string novoComplemento)
         {
-            if (descricao == null ||string.IsNullOrWhiteSpace(descricao) )
+            if (string.IsNullOrWhiteSpace(novoComplemento))
             {
-                throw new Exception("Adicione uma descrição.");
+                throw new Exception("Insira um valor válido.");
             }
 
-            if (nota == 0 || nota < 0)
-            {
-                throw new Exception("Adicione uma nota válida.");
-            }
-
-            NotasMaterias.Add(descricao, nota);
+            Complemento = novoComplemento;
         }
-
-        public void AdicionarNotasExtras(string descricao, int nota)
+        public void MudarBairro(string novoBairro)
         {
-            if (descricao.IsWhiteSpace() || descricao == null)
+            if (string.IsNullOrWhiteSpace(novoBairro))
             {
-                throw new Exception("Adicione uma descrição.");
+                throw new Exception("Insira um valor válido.");
             }
 
-            if (nota == 0 || nota < 0)
+            Bairro = novoBairro;
+        }
+        public void MudarCEP(string novoCEP)
+        {
+
+            if (string.IsNullOrWhiteSpace(novoCEP))
             {
-                throw new Exception("Adicione uma nota válida.");
+                throw new Exception("Insira um valor válido.");
             }
 
-            NotaExtra?.Add(descricao, nota);
+            CEP = novoCEP;
         }
 
 
-        public void MudarEndereco( EnderecoVO novoEndereco)
-        {
 
-            if (novoEndereco == null)
-            {
-                throw new Exception("Endereço não pode ser nulo.");
-            }
-            Endereco = novoEndereco;
-        }
     }
 }

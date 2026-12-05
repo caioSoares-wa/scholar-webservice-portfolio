@@ -11,12 +11,8 @@ namespace Domain.Entities
         public string Nome { get; private set; } = string.Empty;
         public string Email { get; private set; } = string.Empty;
         public string SenhaHash { get; private set; } = string.Empty;   
-
+        public bool Ativo { get; private set; }
         public CargoEnum Cargo { get; private set; } 
-       
- 
-        public AlunoEntity? Aluno { get; private set; }
-        public ProfessorEntity? Professor { get; private set; }
 
 
         private UsuarioEntity() { }
@@ -25,7 +21,7 @@ namespace Domain.Entities
         public static UsuarioEntity CriarUsuario(string nome, string email)
         {
 
-            if (nome == null || email == null)
+            if (string.IsNullOrWhiteSpace(nome) || string.IsNullOrWhiteSpace(email))
             {
                 throw new Exception("Metodo não suporta valores nulos!");
             }
@@ -34,32 +30,33 @@ namespace Domain.Entities
             {
                 Nome = nome,
                 Email = email,
+                Ativo = true,
                 
             
             };
 
         }
 
-        public void DefinirComoAluno(AlunoEntity aluno)
+        public void DeixarInativo()
         {
-            if ( Professor != null)
+            if (Ativo == false)
             {
-                throw new InvalidOperationException("Usuário já é professor.");
+                throw new Exception("Usuário já esta inativo.");
             }
 
-            Aluno = aluno;
-      
+            Ativo = false;
         }
 
-        public void DefinirComoProfessor(ProfessorEntity professor)
+        public void AtivarUsuario()
         {
-            if (Aluno != null)
+            if (Ativo == true)
             {
-                throw new InvalidOperationException("Usuário já é aluno.");
+                throw new Exception("Usuário já esta ativo.");
             }
 
-            Professor = professor;
+            Ativo = true;
         }
+        
 
         public void MudarNome(string novoNome)
         {

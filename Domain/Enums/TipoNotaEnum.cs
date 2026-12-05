@@ -2,11 +2,10 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Domain.ValueObjects
+namespace Domain.Enums
 {
-    public class SenhaVO
+    public enum TipoNotaEnum
     {
-
-        
+        TRABALHO,PROVA,EXTRA
     }
 }

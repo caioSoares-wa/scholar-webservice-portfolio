@@ -41,25 +41,10 @@ namespace api.Controllers
         }
 
 
-        [HttpPost("cadastro")]
-        public async Task<ActionResult> EfetuarCadastro([FromBody] LoginDTO login)
-        {
-            try
-            {
-                await _authService.FazerCadastroAsync(login.Email, login.Senha, login?.Nome);
+        
 
-
-                return Created();
-            } catch (Exception ex) {
-                
-                return BadRequest(ex.Message);
-            }
-
-
-        }
-
-        [HttpPost("alterar-senha")]
         [Authorize]
+        [HttpPost("alterar-senha")]
         public async Task<ActionResult> AlterarSenha()
         {
             return Ok();

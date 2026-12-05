@@ -83,6 +83,19 @@ namespace Application.Service
 
                 if (usuario.Aluno != null)
                 {
+                    var turma = new TurmaDTO();
+
+                    if (usuario.Aluno.Turma != null)
+                    {
+                       turma.Id = usuario.Aluno.Turma.Id;
+                       turma.NumeroSala = usuario.Aluno.Turma.NumeroSala;
+                       turma.ProfessorId = usuario.Aluno.Turma.ProfessorId;
+                    }
+                    else
+                    {
+                        turma = new TurmaDTO();
+                    }
+
                     UsuarioDTO aluno = new UsuarioDTO()
                     {
 
@@ -99,15 +112,11 @@ namespace Application.Service
                             NotasMaterias = usuario.Aluno.NotasMaterias,
                             NotasTrabalhos = usuario.Aluno.NotasTrabalhos,
                             Matricula = usuario.Aluno.Matricula,
-                            Turma = new TurmaDTO()
-                            {
-                                Id = usuario.Aluno.Turma.Id,
-                                NumeroSala = usuario.Aluno.Turma.NumeroSala,
-                                ProfessorId = usuario.Aluno.Turma.ProfessorId
-                            },
+                            Turma = turma
                         },
-                        Cargo = CargoEnum.ALUNO,
+                        Cargo = usuario.Cargo,
                         Nome = usuario.Nome,
+                        Email = usuario.Email,
                         Id = usuario.Id,
                         Professor = null
 
@@ -118,11 +127,15 @@ namespace Application.Service
                 }
                 else if (usuario.Professor != null)
                 {
+                    
                     UsuarioDTO professor = new UsuarioDTO()
                     {
 
                         Id = usuario.Id,
-                        Cargo = CargoEnum.PROFESSOR,
+                        Nome = usuario.Nome,
+                        Email= usuario.Email,
+                        Cargo = usuario.Cargo,
+
                         Professor = new ProfessorDTO()
                         {
                             UsuarioId = usuario.Id,
@@ -153,6 +166,7 @@ namespace Application.Service
                         Professor = null,
                         Nome = usuario.Nome,
                         Email = usuario.Email,
+                        Cargo = usuario.Cargo,
                         
 
                     };
@@ -164,6 +178,27 @@ namespace Application.Service
             }
                 return usuarios;
         }
+
+            public async Task<bool> CadastrarUsuario(LoginDTO login)
+            {
+                var usuarioCadastrado = await _usuarioRepository.BuscarUsuarioAsync(login.Email);
+
+                if (usuarioCadastrado != null)
+                {
+                    return false;
+                }
+                else
+                {
+
+                    var result = await _usuarioRepository.FazerCadastroAsync(login.Email,login.Senha, null);
+
+                     return result;
+
+                }
+
+
+
+            }
 
         public async Task <bool> RemoverUsuarioId(int id)
         {

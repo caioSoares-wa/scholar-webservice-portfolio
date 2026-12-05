@@ -8,50 +8,28 @@ namespace Domain.Entities
     {
         public int Id { get; private set; }
         public int UsuarioId { get; private set; }
-        public List<TurmaEntity> TurmasResponsaveis { get; private set; } = new();
 
 
 
         private ProfessorEntity()
-        {
+        {   
         }
 
 
-        public static ProfessorEntity CriarProfessor()
+        public static ProfessorEntity CriarProfessor(int idUsuario)
         {
-
-
-
-
-            return new ProfessorEntity() { };
+            if (idUsuario < 0  || idUsuario == 0)
+            {
+                throw new Exception("Id inválido.");
+            }
+            return new ProfessorEntity() {
+            UsuarioId = idUsuario
+            };
         } 
 
 
-        public void AdicionarTurmaResponsavel(TurmaEntity turma)
-        {
 
-            if (turma == null)
-            {
-                throw new Exception("Insira uma turma válida.");
-            }
-
-            TurmasResponsaveis.Add(turma);
-        }
-
-
-        public void AdicionarTurmasResponsaveis(List<TurmaEntity> turmas)
-        {
-
-            if (turmas == null || turmas.Count == 0  )
-            {
-                throw new Exception("Insira turmas válidas.");
-            }
-
-            foreach (var t in turmas)
-            {
-                TurmasResponsaveis.Add(t);
-            }
-        }
+      
      
     }
 }

@@ -37,58 +37,6 @@ namespace api.Controllers
 
 
 
-        [HttpGet]
-        [Route("aluno/{id}")]
-        public async Task<IActionResult> BuscarInfoAluno([FromRoute] int id)
-        {
-
-            var aluno = new InfoAlunoDTO()
-            {
-                Id = id,
-                Nome = "Bruna",
-                DiasAteAProximaProva = 15,
-                Presenca = 80,
-                ProximasAulas = new List<AulasDTO>
-                {  new AulasDTO{Data = DateTime.UtcNow, IdProfessor=1,Materia=MateriaEnum.Arte },
-                    new AulasDTO{Data = DateTime.UtcNow, IdProfessor=1,Materia=MateriaEnum.Filosofia },
-                    new AulasDTO{Data = DateTime.UtcNow, IdProfessor=1,Materia=MateriaEnum.EducacaoFisica },
-                    new AulasDTO{Data = DateTime.UtcNow, IdProfessor=1,Materia=MateriaEnum.Biologia },
-                },
-                AtividadesPendentes = new List<AulasDTO>
-                {  new AulasDTO{Data = DateTime.UtcNow, IdProfessor=1,Materia=MateriaEnum.Matematica },
-                    new AulasDTO{Data = DateTime.UtcNow, IdProfessor=1,Materia=MateriaEnum.Quimica },
-                    new AulasDTO{Data = DateTime.UtcNow, IdProfessor=1,Materia=MateriaEnum.Sociologia },
-                    new AulasDTO{Data = DateTime.UtcNow, IdProfessor=1,Materia=MateriaEnum.EducacaoFisica },
-                },
-                Trabalhos = 6,
-                EventoCalendario = new Dictionary<DateOnly, List<DTO.EventoCalendarioDTO>>
-                {
-                    [new DateOnly(2026,11,20)] = new List<EventoCalendarioDTO>
-                    {
-                        new (){ Descricao="descrição de um evento", Tipo = Enums.TipoEnum.Aula, DataHora = new DateTime(2026, 11, 20, 8, 0, 0) },
-                        new(){Descricao="descrição de um evento parte 2",Tipo = Enums.TipoEnum.Entrega, DataHora= new DateTime(2026,11,20,10,0,0)}
-                    },
-                    [new DateOnly(2026,11,21)] = new List<EventoCalendarioDTO>
-                    {
-                        new(){Descricao="descrição de um evento parte 3",Tipo = Enums.TipoEnum.Entrega, DataHora= new DateTime(2026,11,21,14,0,0)},
-                        new(){Descricao="descrição de um evento parte 4",Tipo = Enums.TipoEnum.Prova, DataHora= new DateTime(2026,11,21,17,0,0)},
-                        new(){Descricao="descrição de um evento parte 5",Tipo = Enums.TipoEnum.Reuniao, DataHora= new DateTime(2026,11,21,20,0,0)}
-                    }
-
-
-
-
-
-                },
-                
-
-        
-            };
-
-
-            return Ok(aluno);
-        }
-
 
     }
 }

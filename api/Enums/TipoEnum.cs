@@ -2,5 +2,5 @@
 
 public enum TipoEnum
 {
-    Aula,Prova,Entrega,Reuniao
+    AULA,PROVA,ENTREGA,REUNIAO
 }

@@ -1,17 +1,74 @@
 ﻿@page "/admin"
+@using front.DTOs;
 
-@inject front.Services.AdminService adminService;
+@inject front.Services.AdminFrontService adminFrontService;
+@inject front.StateContainers.UsuarioStateContainer usuarioStateContainer;
 
 
 <div class="container-principal">
 
-    <div class="container-usuarios" onclick="@MostrarCardGerenciamento">
-        <span>xUsuarios</span>
+    <div class="container-usuarios" >
+        <div>
+        <span>Usuarios</span>
+            <button @onclick="@MostrarCardGerenciamento"></button>
 
-        @if (cardGerenciamento)
+        </div>
+        @if (cardGerenciamentoUsuarios)
         {
+            <span @onclick="@BuscarTodosUsuarios">Buscar Usuarios</span>
+            foreach(var usuario in usuarios){
+
+                <div class="usuario">
+                    <label> Nome: @usuario.Nome </label>
+                    <label> Cargo: @usuario.Cargo </label>
+                    
+
+                    @if (expandirUsuario)
+                    {
+                        if(usuario.Aluno != null){
+
+                            <div class="informacoes-cruciais">
+
+                                <label>Informações importantes</label>
+                                <div>
+                                    <label>@usuario.Aluno.Id</label>
+                                    <label>@usuario.Aluno.Matricula </label>
+                                    <label>@usuario.Aluno.Matricula</label>
+                                </div>
+                            </div>
 
 
+
+                        }
+                        else if (usuario.Professor != null)
+                        {
+                            <div class="informacoes-cruciais">
+
+                                <label>Informações importantes</label>
+                                <div>
+                                    <label>@usuario.Professor.Id</label>
+                                    <label>@usuario.Professor.TurmasResponsaveis</label>
+                                </div>
+                            </div>
+
+                        }
+                        else
+                        {
+                            <div class="informacoes-cruciais">
+
+                                <label>Informações importantes</label>
+                                <div>
+                                    <label>@usuario.Id</label>
+                                    
+                                </div>
+                            </div>
+                        }
+
+                    }
+
+                </div>
+
+            }
 
         }
     </div>
@@ -20,13 +77,32 @@
 </div>
 
 @code {
-    private bool cardGerenciamento = false;
+    private bool cardGerenciamentoUsuarios = false;
+
+    private List<UsuarioDTO> usuarios = new();
+
+    private bool expandirUsuario = false;
+
+    public void ExpandirUsuario()
+    {
+        expandirUsuario = !expandirUsuario ;
+    }
+
+    public async Task  BuscarTodosUsuarios()
+    {
+        usuarios = await adminFrontService.BuscarTodosUsuarios();
+    }
 
     public void MostrarCardGerenciamento()
     {
-        cardGerenciamento = !cardGerenciamento;
+        cardGerenciamentoUsuarios = !cardGerenciamentoUsuarios;
     }
 
 
 
+    protected override async Task OnInitializedAsync()
+    {
+        
+        base.OnInitialized();
+    }
 }

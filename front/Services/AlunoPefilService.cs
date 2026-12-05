@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using front.DTOs;
+using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Json;
 
 namespace front.Services
@@ -13,6 +14,21 @@ namespace front.Services
         }
 
 
+        public async Task<AlunoDTO?> PegarInfo(string token)
+        {
+
+
+
+            var result = await _httpClient.GetFromJsonAsync<AlunoDTO>("api/info/aluno/eu");
+
+            if (result == null)
+            {
+                return null;
+            }
+
+            return result;
+        }
+
         public async Task<int> atualizarTelefone(int numeroNovo)
         {
 
@@ -21,7 +37,7 @@ namespace front.Services
 
         public async Task<string> AtualizarEmail(string emailNovo)
         {
-            var result = _httpClient.PostAsJsonAsync("api/info/attEmail", emailNovo);
+            var result = _httpClient.PostAsJsonAsync("api/info/atualizar-email", emailNovo);
 
 
 

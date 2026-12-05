@@ -98,17 +98,7 @@ namespace Infra.Repositories
             email = email.Trim().ToLower();
 
 
-            //verifica se no banco já não tem o email cadastrado 
-                
-            var emailBanco = await _context.Usuario.FirstOrDefaultAsync(u => u.Email == email);
-
-            //se tiver manda false
-                if (emailBanco != null)
-                {
-                    throw new Exception("Verifique suas credenciais.");
-           
-                }
-
+        
             string nomeUsuarioGenerico;
 
             if (nome == null)
@@ -123,8 +113,10 @@ namespace Infra.Repositories
             //criando a entidade(model/ domain)
             UsuarioEntity usuario = UsuarioEntity.CriarUsuario(nomeUsuarioGenerico,email);
 
+            var senhaHash = _senhaHasher.Hash(senha);
 
-            usuario.MudarSenha(senha);
+
+            usuario.MudarSenha(senhaHash);
               
                 
                 //adicionando no contexto do banco

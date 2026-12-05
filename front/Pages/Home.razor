@@ -1,9 +1,12 @@
 ﻿@page "/"
 @using DTOs
+@using front.Enums;
 @inject front.Services.ResumoHomeService resumoHomeService;
+@inject front.Services.AlunoPefilService alunoPerfilService;
+@inject front.Services.ProfessorPerfilService professorPerfilService;
 @inject NavigationManager navigationManager;
 @inject front.StateContainers.UsuarioStateContainer estadoUsuario;
-
+@using Helpers;
 
 <div class="container-info">
     @if (carregando)
@@ -13,14 +16,14 @@
     else
     {
         
-        @if (estadoUsuario.Usuario?.Cargo?.ToLower() == "professor")
+        @if (estadoUsuario.Usuario.Cargo == CargoEnum.PROFESSOR)
         {
             <div class="card-alunos-professor">
                 <div class="container-alunos-img">
                     <i class="fa-solid fa-user"></i>
                     <label>Alunos</label>
                 </div>
-                <label>@infoProfessor?.TotalAlunos</label>
+                <label>@infoProfessor.</label>
             </div>
 
             <div class="card-turmas-professor">
@@ -53,7 +56,7 @@
                 }
             </div>
         }
-        else if (estadoUsuario.Usuario?.Cargo?.ToLower() == "aluno")
+        else if (estadoUsuario.Usuario.Cargo == CargoEnum.ALUNO)
         {
             <div class="container-aluno">
 
@@ -102,48 +105,76 @@
                     </div>
                 </div>
             </div>
+        }else if (estadoUsuario.Usuario.Cargo == CargoEnum.NAOLISTADO)
+        {
+            
+
+            <div class="container-naolistado">
+
+                
+                <label>Contate um admin para sua listagem no sistema!</label>
+                <button>SOLICITAR ACESSO</button>
+            
+            
+            
+            </div>
+
+
+        }
+
+        @if (mostrarModalAcesso)
+        {
+
+
+
         }
 
 
-
-        <div class="calendario-container">
+        @if (estadoUsuario.Usuario.Cargo != CargoEnum.NAOLISTADO)
+        {
             
-            <label>Calendario</label>
+            <div class="calendario-container">
+            
+                <label>Calendario</label>
 
-            @if (infoAluno?.EventoCalendario == null || !infoAluno.EventoCalendario.Any())
-            {
-                <label class="calendario-vazio">Nenhum evento por enquanto.</label>
-            }
-            else
-            {
-                @foreach (var dia in infoAluno.EventoCalendario)
+                @if (infoAluno?.EventoCalendario == null || !infoAluno.EventoCalendario.Any() || infoProfessor?.EventoCalendario == null || !infoProfessor.EventoCalendario.Any() )
                 {
-                   <div class="container-calendario-interno">
-                       <div class="calendario-dia">
-                           Dia: @dia.Key.ToString("dd/MM")
-                       </div>
-
-                       <div class="calendario-eventos">
-                            @foreach (var evento in dia.Value.OrderBy(e => e.DataHora))
-                            {
-                                <div class="container-calendario-interno-dia"> 
-                                    <span class="evento-hora">Hora: @evento.DataHora.ToString("HH:mm")</span>
-                                    <span class="evento-descricao">Descrição: @evento.Descricao</span>
-                                    <span class="evento-tipo" >@evento.Tipo</span>                    
-                                </div>
-                            }
-
-                       </div>
-
-                   </div>
-
-
+                    <label class="calendario-vazio">Nenhum evento por enquanto.</label>
                 }
+                else
+                {
+                    @foreach (var dia in infoAluno.EventoCalendario)
+                    {
+                       <div class="container-calendario-interno">
+                           <div class="calendario-dia">
+                               Dia: @dia.Key.ToString("dd/MM")
+                           </div>
+
+                           <div class="calendario-eventos">
+                                @foreach (var evento in dia.Value.OrderBy(e => e.DataHora))
+                                {
+                                    <div class="container-calendario-interno-dia"> 
+                                        <span class="evento-hora">Hora: @evento.DataHora.ToString("HH:mm")</span>
+                                        <span class="evento-descricao">Descrição: @evento.Descricao</span>
+                                        <span class="evento-tipo" >@evento.Tipo</span>                    
+                                    </div>
+                                }
+
+                           </div>
+
+                       </div>
+
+
+                    }
        
-            }
+                }
 
 
-        </div>
+            </div>
+        }
+
+
+        
     }
 </div>
 
@@ -152,42 +183,74 @@
 
 @code {
     private bool carregando = true; 
-    private InfoAlunoDTO? infoAluno;
-    private InfoProfessorDTO? infoProfessor;
+    private AlunoDTO? infoAluno;
+    private ProfessorDTO? infoProfessor;
+    private bool mostrarModalAcesso = false;
 
 
 
 
-
-    private async Task BuscarInfo(int id)
+    private async Task BuscarInfo(string? token)
     {
-        if (estadoUsuario.Usuario.Cargo.ToLower() == "professor")
-        {
-            infoProfessor =  await resumoHomeService.BuscarInformacoesProfessor(id);
+
+        if(string.IsNullOrWhiteSpace(token)){
+            navigationManager.NavigateTo("/login");
         }
 
-        if (estadoUsuario.Usuario.Cargo.ToLower() == "aluno")
+        var claims = JwtHelper.ObterClaims(token);
+
+
+        var ehProfessor = claims.Any(c => c.Type == "role" && c.Type == "PROFESSOR");
+        var ehAluno = claims.Any(c => c.Type == "role" && c.Type == "ALUNO");
+
+
+
+        if (ehProfessor)
         {
-            infoAluno = await resumoHomeService.BuscarInformacoesAluno(id);
+            infoProfessor = await professorPerfilService.PegarInfo(token);
+            return;
+        }
+        else if(ehAluno)
+        {
+            infoAluno =  await alunoPerfilService.PegarInfo(token);
+            return;
         }
 
+        
         return;
     }
 
     //na incialização da pagina, se o usuario não estiver logado, é mandado para o login
     protected override async Task OnInitializedAsync()
     {
-        if (estadoUsuario.Usuario == null)
-        {   
+
+
+        carregando = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if(!firstRender){
+            return;
+        }
+
+        var token = estadoUsuario.RecuperarTokenLocal();
+
+        if(string.IsNullOrWhiteSpace(token)){
+
             navigationManager.NavigateTo("/login");
             return;
         }
 
 
-        await BuscarInfo(estadoUsuario.Usuario.Id);
-
+        await BuscarInfo(token);
 
         carregando = false;
+
+        StateHasChanged();
+
+        await base.OnAfterRenderAsync(firstRender);
+
     }
 
 

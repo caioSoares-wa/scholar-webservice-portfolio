@@ -11,6 +11,7 @@ namespace Application.Interfaces
         Task<List<UsuarioDTO>> BuscarTodosUsuarios();
         Task <bool> VincularUsuario(int id, CargoEnum cargo);
         Task <bool> RemoverUsuarioId(int id);
+        Task<bool> CadastrarUsuario(LoginDTO login);
         Task<bool> AtualizarUsuario(int id, UsuarioDTO novoUsuario);
 
         Task AtualizarSenha(int id, AlterarSenhaDTO dto);

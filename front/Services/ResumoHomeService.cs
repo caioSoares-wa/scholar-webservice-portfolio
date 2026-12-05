@@ -14,7 +14,7 @@ namespace front.Services
         }
 
 
-        public async Task<InfoProfessorDTO> BuscarInformacoesProfessor(int id)
+        public async Task<InfoProfessorDTO?> BuscarInformacoesProfessor(int id)
         {
             var result = await _http.GetFromJsonAsync<InfoProfessorDTO>($"api/info/professor/{id}");
 
@@ -30,7 +30,7 @@ namespace front.Services
 
         }
 
-        public async Task<InfoAlunoDTO> BuscarInformacoesAluno(int id)
+        public async Task<InfoAlunoDTO?> BuscarInformacoesAluno(int id)
         {
             var result = await _http.GetFromJsonAsync<InfoAlunoDTO>($"api/info/aluno/{id}");
 

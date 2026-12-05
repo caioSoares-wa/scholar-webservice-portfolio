@@ -1,5 +1,6 @@
 ﻿@page "/perfil-aluno"
 @using DTOs
+@inject front.Services.AlunoPefilService alunoPerfilService;
 
 <div class="pagina-perfil-aluno">
 
@@ -22,12 +23,11 @@
 
 
 
-    protected override Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync()
     {
-        opcoes.Add("meuperfil");
+        
 
-
-        return base.OnInitializedAsync();
+        await base.OnInitializedAsync();
     }
 
 }

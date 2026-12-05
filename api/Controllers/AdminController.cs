@@ -1,5 +1,6 @@
 ﻿using Application.DTOs;
 using Application.Interfaces;
+using Application.Service;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,7 +8,7 @@ namespace api.Controllers
 {
     [ApiController]
     [Route("api")]
-    [Authorize(Roles = "Admin")]
+    
     public class AdminController : ControllerBase
     {
         private readonly IAdminService _adminService;
@@ -25,8 +26,24 @@ namespace api.Controllers
 
             return usuarios;
         }
-      
 
-    
+        [HttpPost("admin/cadastrar-usuario")]
+        public async Task<ActionResult> EfetuarCadastro([FromBody] LoginDTO login)
+        {
+            try
+            {
+                await _adminService.CadastrarUsuario(login);
+
+
+                return Created();
+            }
+            catch (Exception ex)
+            {
+
+                return BadRequest(ex.Message);
+            }
+        }
+
+        
     } 
 }
