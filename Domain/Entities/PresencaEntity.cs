@@ -6,6 +6,7 @@ namespace Domain.Entities
 {
     public  class PresencaEntity
     {
+        public int Id { get;private set; }
         public int EventoId { get;private set;}
         public int AlunoId { get;private set; }
         public bool Presente { get; private set; }
@@ -29,23 +30,6 @@ namespace Domain.Entities
         }
 
 
-
-
-        public void MudarIdEvento(int idNovo) {
-            if (idNovo < 0 )
-            {
-                throw new Exception("ID menor do que 0.");
-            }
-
-            EventoId = idNovo;
-        }
-        public void MudarAlunoId(int idNovo) {
-            if (idNovo < 0)
-            {
-                throw new Exception("ID menor do que 0.");
-            }
-            AlunoId = idNovo;
-        }
         public void MudarPresenca(bool presenca) {
             if (presenca == Presente)
             {

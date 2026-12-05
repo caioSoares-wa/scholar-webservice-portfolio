@@ -25,15 +25,11 @@ namespace Domain.Entities
         private NotaEntity() { }
 
 
-        public static NotaEntity CriarNota(int alunoNota, int eventoNota, MateriaEnum materiaDaNota, TipoNotaEnum tipoDeNota, int valor, int valorMaximo, DateTime data, string descricao)
+        public static NotaEntity CriarNota(int alunoNota, int eventoNota, MateriaEnum materiaDaNota, TipoNotaEnum tipoDeNota, int valor, int valorMaximo,  string descricao)
         {
 
 
-            if (data < DateTime.UtcNow)
-            {
-                throw new Exception("Data inválida.");
-            }
-
+            
             if (valorMaximo < valor || valor < 0)
             {
                 throw new Exception("Valores inválidos.");
@@ -54,7 +50,7 @@ namespace Domain.Entities
             return new NotaEntity() {
                 AlunoId = alunoNota,
                 EventoId = eventoNota,
-                Data = data,
+                Data = DateTime.UtcNow,
                 Descricao = descricao,
                 Materia = materiaDaNota,
                 TipoNota = tipoDeNota,

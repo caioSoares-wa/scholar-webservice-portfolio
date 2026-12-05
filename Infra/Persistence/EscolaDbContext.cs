@@ -16,9 +16,14 @@ namespace Infra.Persistence
 
 
         public DbSet<AlunoEntity> Alunos { get; set; }
+        public DbSet<EventoEntity> Eventos { get; set; }
+        public DbSet<NotaEntity> Notas { get; set; }
         public DbSet<ProfessorEntity> Professores { get; set; }
+        public DbSet<PresencaEntity> Presencas { get; set; }
         public DbSet<TurmaEntity> Turmas { get; set; }
-        public DbSet<UsuarioEntity> Usuario { get; set; }
+        public DbSet<UsuarioEntity> Usuarios { get; set; }
+
+
 
 
         //Sobrescreve o metodo padrão que o EFcore usa para configurar o modelo no banco de dados
@@ -29,100 +34,99 @@ namespace Infra.Persistence
             base.OnModelCreating(modelBuilder);
 
 
-            //Iniciando a configuração especifica do alunoentity
-            modelBuilder.Entity<AlunoEntity>(
-                entity =>
-                {
-                    //Definimos a prioridade primaria como o Id 
-                    entity.HasKey(a => a.Id);
-
-                    //dizemos q a propriedade endereco não vai ter uma tabela propria no banco
-                    //os dados vão morar "dentro" da tabela aluno
-                    entity.OwnsOne(a => a.Endereco, endereco =>
-                    {
-                        // Cada linha renomeia a coluna no banco de dados 
-                        endereco.Property(a => a.Logradouro).HasColumnName("Endereco_Logradouro");
-                        endereco.Property(a => a.Bairro).HasColumnName("Endereco_Bairro");
-                        endereco.Property(a => a.Complemento).HasColumnName("Endereco_Complemento");
-                        endereco.Property(a => a.CEP).HasColumnName("Endereco_CEP");
-
-                    });
-
-                    //para o dicionario funcionar no mysql
-
-                    //a propriedade 
-                    entity.Property(a => a.NotasTrabalhos)
-                    //começamos a converter o dictionary em algo legivel para o sql, o proprio n temk uma conversão direta
-                        .HasConversion(
-                        //tranforma em string json
-                            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?) null),
-                        //aqui tranformamos de volta para o efcore entender como salvar no banco o dicionario
-                            v => JsonSerializer.Deserialize<Dictionary<string, int>>(v, (JsonSerializerOptions?)null) ?? new()
-                        );
-
-                    entity.Property(a => a.NotasMaterias).HasConversion(
-                           v => JsonSerializer.Serialize(v,(JsonSerializerOptions?)null),
-                           v=> JsonSerializer.Deserialize<Dictionary<string, int>>(v,(JsonSerializerOptions?) null) ?? new()
-                        );
-
-                    entity.Property(a => a.NotaExtra).HasConversion(
-                           v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
-                           v => JsonSerializer.Deserialize<Dictionary<string, int>>(v, (JsonSerializerOptions?)null)
-                        );
-
-                });
-
-
-
-
-
-            modelBuilder.Entity<TurmaEntity>(
-                entity =>
-                {
-                    //define o id Da turma
-                    entity.HasKey( a => a.Id);
-
-
-                    //turma tem muitos alunos
-                    entity.HasMany( t=>t.Alunos)
-                    //com uma turma cada um
-                    .WithOne(a => a.Turma)
-                    //chave estrangeira id da turma na classe aluno
-                    .HasForeignKey(a => a.TurmaId )
-                    // se deletar a turma o aluno n morre
-                    .OnDelete(DeleteBehavior.SetNull);
-                }
-                
-                );
-
-            modelBuilder.Entity<UsuarioEntity>(entity =>
+            modelBuilder.Entity<UsuarioEntity>(usuarioEntity =>
             {
-                entity.HasKey( u => u.Id );
 
-                entity.HasOne(u => u.Professor).WithOne().HasForeignKey<ProfessorEntity>(u => u.UsuarioId).OnDelete(DeleteBehavior.Cascade);
-                entity.HasOne(u => u.Aluno).WithOne().HasForeignKey<AlunoEntity>(u => u.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+                usuarioEntity.HasKey(u => u.Id);
 
+                usuarioEntity.Property(u => u.Nome).HasMaxLength(50);
 
-                entity.Property(u => u.Email).HasMaxLength(255);
-                entity.HasIndex(u => u.Email).IsUnique();
+                usuarioEntity.HasIndex(u => u.Email).IsUnique();
+                usuarioEntity.Property(u => u.Email).HasMaxLength(150).IsRequired();
 
-                entity.Property(u => u.Cargo).HasConversion<string>();
+                usuarioEntity.Property(u => u.SenhaHash).HasMaxLength(255).IsRequired();
 
-
-
+                usuarioEntity.Property(u => u.Cargo).HasConversion<string>().IsRequired();
 
             });
 
 
-            modelBuilder.Entity<ProfessorEntity>(entity => {
+            modelBuilder.Entity<AlunoEntity>(alunoEntity =>
+            {
 
-                entity.HasKey(p => p.Id);
+                alunoEntity.HasKey(a => a.Id);
 
+                alunoEntity.HasOne<UsuarioEntity>() //aluno entity está associado a usuario entity
+                .WithOne() // fecha cardinalidade 1 para 1 
+                .HasForeignKey<AlunoEntity>(a => a.UsuarioId) // informa qual entidade guarda a chave estrangeira (aluno) e qual propriedade representa essa coluna (UsuarioID)
+                .OnDelete(DeleteBehavior.Cascade); // se o usuario foi deletado o alunoentity tbm vai
 
+                
+                alunoEntity.HasIndex(a => a.UsuarioId).IsUnique();
 
-                entity.HasMany(p => p.TurmasResponsaveis).WithOne().HasForeignKey(t => t.ProfessorId).IsRequired(false).OnDelete(DeleteBehavior.SetNull); 
-            
+                alunoEntity.Property(a => a.Matricula).HasMaxLength(50).IsRequired();
+                alunoEntity.HasIndex(a => a.Matricula).IsUnique();
+
+                alunoEntity.HasOne<TurmaEntity>() // aluno entity esta associado a uma turma
+                .WithMany()//mas a turma tem varios alunos
+                .HasForeignKey(a => a.TurmaId)// a fk esta dentro de aluno
+                .OnDelete(DeleteBehavior.Restrict);//lança exeção ao deletar
+                
+
+                alunoEntity.Property(a => a.Logradouro).HasMaxLength(100);
+                alunoEntity.Property(a => a.Bairro).HasMaxLength(100);
+                alunoEntity.Property(a => a.CEP).HasMaxLength(9);
+                alunoEntity.Property(a => a.Complemento).HasMaxLength(100);
+
             });
+
+            modelBuilder.Entity<EventoEntity>(eventosEntity =>
+            {
+                eventosEntity.HasKey(a => a.Id);
+
+
+                eventosEntity.HasOne<TurmaEntity>() // eventos tem uma Turma
+                .WithMany() // mas turma pode ter varios eventos
+                .HasForeignKey(e => e.TurmaId) //o fk fica no evento 
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+                eventosEntity.HasOne<ProfessorEntity>() // eventos tem um professor
+                .WithMany() //eventos pode ter apenas 1 professor
+                .HasForeignKey(e => e.ProfessorId) // o fk fica no evento
+                .OnDelete(DeleteBehavior.Restrict);
+
+                eventosEntity.Property(e => e.TipoEvento).HasConversion<string>().IsRequired();
+
+                eventosEntity.Property(e => e.Materia).HasConversion<string>();
+
+                eventosEntity.Property(e => e.Descricao).HasMaxLength(300);
+
+                eventosEntity.Property(e => e.Fim).IsRequired();
+
+                eventosEntity.Property(e => e.Inicio).IsRequired();
+
+            });
+
+
+            modelBuilder.Entity<NotaEntity>(notasEntity =>
+            {
+                notasEntity.HasKey(a => a.Id);
+
+                notasEntity.HasOne<AlunoEntity>() // nota entity tem um aluno
+                .WithMany() // mas aluno pode ter varias notas
+                .HasForeignKey(a => a.AlunoId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+                notasEntity.HasOne<EventoEntity>() // uma nota tem um evento
+                .WithMany() // um evento tem varias notas 
+                .HasForeignKey(a => a.EventoId) // a chave fica na nota
+                .OnDelete(DeleteBehavior.Restrict);
+
+            });
+
+
         }
 
 
