@@ -37,6 +37,18 @@ namespace Domain.Entities
 
         }
 
+        public void MudarEmail(string email)
+        {
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                Email = email.Trim();
+            }
+            else
+            {
+                throw new Exception("Email inválido.");
+            }
+        }
+
         public void DeixarInativo()
         {
             if (Ativo == false)

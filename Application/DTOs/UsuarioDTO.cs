@@ -11,9 +11,5 @@ namespace Application.DTOs
         public string Senha { get; set; } = string.Empty;
 
         public CargoEnum Cargo { get; set; }
-
-
-        public AlunoDTO? Aluno { get; set; }
-        public ProfessorDTO? Professor { get; set; }
     }
 }

@@ -10,10 +10,13 @@ namespace Application.Service
     public class AdminService : IAdminService
     {
 
+
         private readonly IUsuarioRepository _usuarioRepository;
         private readonly ISenhaHasher _senhaHasher;
 
-        public AdminService(IUsuarioRepository repository, ISenhaHasher senhaHasher )
+        Random rnd = new Random();
+
+        public AdminService(IUsuarioRepository repository, ISenhaHasher senhaHasher)
         {
             _usuarioRepository = repository;
             _senhaHasher = senhaHasher;
@@ -22,7 +25,7 @@ namespace Application.Service
         public async Task AtualizarSenha(int id, AlterarSenhaDTO dto)
         {
 
-            if (dto.NovaSenha !=  dto.ConfirmarSenha )
+            if (dto.NovaSenha != dto.ConfirmarSenha)
             {
                 throw new Exception("As senhas não conferem.");
             }
@@ -32,91 +35,129 @@ namespace Application.Service
             if (usuario == null)
             {
 
-                throw new Exception("Usuario não encontrado.");
+                throw new KeyNotFoundException("Usuario não encontrado.");
 
             }
 
-            if (!_senhaHasher.Verificar(dto.SenhaAtual, usuario.SenhaHash ))
+            if (!_senhaHasher.Verificar(dto.SenhaAtual, usuario.SenhaHash))
             {
 
                 throw new Exception("Credenciais inválidas.");
-                
+
             }
 
-            usuario.MudarSenha(dto.NovaSenha);
+            usuario.MudarSenha(_senhaHasher.Hash(dto.NovaSenha));
 
-            await _usuarioRepository.SalvarAsync();
+            await _usuarioRepository.AtualizarUsuarioAsync(usuario);
         }
 
         public async Task<bool> AtualizarUsuario(int id, UsuarioDTO novoUsuario)
         {
+            var result = await _usuarioRepository.BuscarUsuarioByIdAsync(id);
 
-            return true;
+            if (string.IsNullOrWhiteSpace(novoUsuario.Senha))
+            {
+                return false;
+            }
+
+            if (result is null)
+            {
+                return false;
+            }
+            else
+            {
+                result.MudarNome(novoUsuario.Nome);
+                result.MudarEmail(novoUsuario.Email);
+                result.AlterarCargo(novoUsuario.Cargo);
+                result.AtivarUsuario();
+                result.MudarSenha(_senhaHasher.Hash(novoUsuario.Senha));
+                
+
+                await _usuarioRepository.AtualizarUsuarioAsync(result);
+
+                return true;
+            }
         }
 
         public async Task<List<UsuarioDTO>> BuscarTodosUsuarios()
         {
+            List<UsuarioDTO> usuarios = new List<UsuarioDTO>();
 
+            var usuariosBanco = await _usuarioRepository.BuscarTodosUsuariosAsync();
 
-            return new List<UsuarioDTO>() ;
-        }
-
-        public async Task<bool> CadastrarUsuario(LoginDTO login)
+            foreach (var usuario in usuariosBanco)
             {
-                var usuarioCadastrado = await _usuarioRepository.BuscarUsuarioAsync(login.Email);
-
-                if (usuarioCadastrado != null)
-                {
-                    return false;
-                }
-                else
-                {
-
-                    var result = await _usuarioRepository.FazerCadastroAsync(login.Email,login.Senha, null);
-
-                     return result;
-
-                }
-
-
+                usuarios.Add(new UsuarioDTO() 
+                {  
+                    Id = usuario.Id,
+                    Nome = usuario.Nome,
+                    Cargo = usuario.Cargo,
+                });
 
             }
 
-        public async Task <bool> RemoverUsuarioId(int id)
-        {
-           
-            var result = await _usuarioRepository.RemoverUsuarioIdAsync(id);
+            return usuarios ;
+        }
 
+        public async Task<UsuarioDTO?> BuscarUsuarioPorId(int id)
+        {
+            var usuarioEntity = await _usuarioRepository.BuscarUsuarioByIdAsync(id);
+            if (usuarioEntity == null)
+            {
+                return null;
+            }
+
+
+            UsuarioDTO user = new UsuarioDTO() {
+                Id = usuarioEntity.Id,
+                Cargo= usuarioEntity.Cargo,
+                Email = usuarioEntity.Email,
+                Nome= usuarioEntity.Nome,
+            };
+
+            return user;
+        }
+
+        public async Task<bool> CadastrarUsuario(LoginDTO login)
+        {
+
+            string nome = "usuario" + rnd.NextInt64();
+
+            var novoUsuario = UsuarioEntity.CriarUsuario(nome, login.Email);
+            novoUsuario.MudarSenha(_senhaHasher.Hash(login.Senha));
+
+
+            var result = await _usuarioRepository.FazerCadastroAsync(novoUsuario);
+
+            return result;
+        }
+        
+
+        public async Task<bool> RemoverUsuarioId(int id)
+        {
+            var result = await _usuarioRepository.RemoverUsuarioIdAsync(id);
             return result;
         }
 
         public async Task<bool> VincularUsuario(int id, CargoEnum cargo)
         {
-
-            CargoEnum cargoEnum;
-
-            switch (cargo)
+            //verifica se o enum passado é valido
+            if (!Enum.IsDefined(cargo))
             {
-                case CargoEnum.PROFESSOR:
-                    cargoEnum = CargoEnum.PROFESSOR;
-                    break;
-                case CargoEnum.ALUNO:
-                    cargoEnum = CargoEnum.ALUNO;
-                    break;
-                case CargoEnum.ADMIN:
-                    cargoEnum = CargoEnum.ADMIN;
-                    break;
-
-                default:
-                    throw new Exception("Cargo Inválido.");
+                throw new Exception("Cargo inválido.");
             }
-           
 
 
-            var result = await _usuarioRepository.VincularUsuarioAsync(id, cargoEnum);
+            var result = await _usuarioRepository.BuscarUsuarioByIdAsync(id);
 
+            if (result is null)
+            {
+                return false;
+            }
 
-            return result;
+            result.AlterarCargo(cargo);
+            await _usuarioRepository.AtualizarUsuarioAsync(result);
+            return true ;
         }
     }
 }
