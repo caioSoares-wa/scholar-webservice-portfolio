@@ -1,7 +1,6 @@
 ﻿@page "/"
 @using DTOs
 @using front.Enums;
-@inject front.Services.ResumoHomeService resumoHomeService;
 @inject front.Services.AlunoPefilService alunoPerfilService;
 @inject front.Services.ProfessorPerfilService professorPerfilService;
 @inject NavigationManager navigationManager;
@@ -207,7 +206,7 @@
 
         if (ehProfessor)
         {
-            infoProfessor = await professorPerfilService.PegarInfo(token);
+            //infoProfessor = await professorPerfilService.PegarInfo(token);
             return;
         }
         else if(ehAluno)

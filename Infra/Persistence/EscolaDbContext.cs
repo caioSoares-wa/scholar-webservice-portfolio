@@ -33,7 +33,6 @@ namespace Infra.Persistence
             //chama a classe pai
             base.OnModelCreating(modelBuilder);
 
-
             modelBuilder.Entity<UsuarioEntity>(usuarioEntity =>
             {
 
@@ -49,7 +48,6 @@ namespace Infra.Persistence
                 usuarioEntity.Property(u => u.Cargo).HasConversion<string>().IsRequired();
 
             });
-
 
             modelBuilder.Entity<AlunoEntity>(alunoEntity =>
             {
@@ -108,7 +106,6 @@ namespace Infra.Persistence
 
             });
 
-
             modelBuilder.Entity<NotaEntity>(notasEntity =>
             {
                 notasEntity.HasKey(a => a.Id);
@@ -124,8 +121,63 @@ namespace Infra.Persistence
                 .HasForeignKey(a => a.EventoId) // a chave fica na nota
                 .OnDelete(DeleteBehavior.Restrict);
 
+                notasEntity.Property( n => n.Materia).HasConversion<string>().HasMaxLength(30).IsRequired();
+                
+
+                notasEntity.Property(n => n.TipoNota).HasConversion<string>().HasMaxLength(30).IsRequired();
+
+                notasEntity.Property(n => n.Descricao).HasMaxLength(300);
+
+                notasEntity.Property(n => n.Valor).IsRequired();
+
+                notasEntity.Property(n => n.ValorMaximo).IsRequired();
+
+                //impede notas o aluno de recebre duas notas no mesmo evento
+                notasEntity.HasIndex(n => new { n.EventoId, n.AlunoId }).IsUnique();
+
             });
 
+            modelBuilder.Entity<ProfessorEntity>(professorEntity =>
+            {
+                professorEntity.HasKey(a => a.Id);
+
+                professorEntity.HasOne<UsuarioEntity>()
+                .WithOne()
+                .HasForeignKey<ProfessorEntity>(a => a.UsuarioId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            });
+
+            modelBuilder.Entity<PresencaEntity>(presencaEntity =>
+            {
+                presencaEntity.HasKey(a => a.Id);
+
+                presencaEntity.HasOne<EventoEntity>()
+                .WithMany()
+                .HasForeignKey(a => a.EventoId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+
+                presencaEntity.HasOne<AlunoEntity>()
+                .WithMany()
+                .HasForeignKey(a => a.AlunoId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
+
+                //impede o mesmo aluno de se increver duas vezes no mesmo evento
+                presencaEntity.HasIndex(p => new {p.AlunoId, p.EventoId }).IsUnique();
+
+            });
+
+
+            modelBuilder.Entity<TurmaEntity>(turmaEntity =>
+            {
+                turmaEntity.HasKey(t => t.Id);
+
+                turmaEntity.Property(t => t.NumeroSala).HasMaxLength(50).IsRequired();
+
+            });
 
         }
 

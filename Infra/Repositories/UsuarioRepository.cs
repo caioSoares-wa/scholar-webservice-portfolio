@@ -10,176 +10,97 @@ namespace Infra.Repositories
 {
     public class UsuarioRepository : IUsuarioRepository
     {
-        //o proprio "banco"
+
+
         private readonly EscolaDbContext _context;
-
-        private readonly ISenhaHasher _senhaHasher;
-
-        Random rnd = new Random();
-
         //injeção de dependencia do "banco"
-        public UsuarioRepository(EscolaDbContext context, ISenhaHasher senha)
+        public UsuarioRepository(EscolaDbContext context)
         {
 
-            
+        
             _context = context;
-            _senhaHasher = senha;
         }
+        
 
-        public async Task<UsuarioEntity?> AtualizarUsuarioAsync(int id, UsuarioEntity novoUsuario)
+        public async Task<UsuarioEntity?> AtualizarUsuarioAsync(UsuarioEntity usuario)
         {
+            var existe = await _context.Usuarios.AsNoTracking().AnyAsync(u => u.Id == usuario.Id);
 
-            var usuario =  await _context.Usuario.FirstOrDefaultAsync(u => u.Id == id);
-
-            if (usuario == null)
+            if (!existe)
             {
                 return null;
             }
 
-            
-
-            if (novoUsuario.Aluno != null)
-            {
-                usuario.DefinirComoAluno(novoUsuario.Aluno);
-
-            }else if (novoUsuario.Professor != null)
-            {
-
-                usuario.DefinirComoProfessor(novoUsuario.Professor);
-
-            }
-
-
-            await _context.SaveChangesAsync();
-
-
+            _context.Usuarios.Update(usuario);
+            await SalvarAsync();
             return usuario;
         }
 
         public async Task<List<UsuarioEntity>> BuscarTodosUsuariosAsync()
         {
+            return await _context.Usuarios.AsNoTracking().ToListAsync();
+        }
 
+        public async Task<UsuarioEntity?> BuscarUsuarioPorEmailAsync(string email)
+        {
 
-            var usuarios = await _context.Usuario.Include(u => u.Aluno).Include(u=> u.Professor).ToListAsync();
+            var result = await _context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Email.Equals(email));
 
-            if (!usuarios.Any())
+            if (result is null)
             {
-                throw new Exception("Nenhum usuario.");
+                return null;
             }
 
 
-            return usuarios;
-        }
-
-        public async Task<UsuarioEntity?> BuscarUsuarioAsync(string email)
-        {
-            //como o EFCore por padrão não volta as entidades tenho q incluir todas na mão
-            return await _context.Usuario.AsNoTracking().Include(u => u.Aluno).Include(u => u.Professor).Include(u => u.Aluno.Turma).Include(u => u.Professor.TurmasResponsaveis).FirstOrDefaultAsync(u => u.Email == email);
-
+            return result;
+            
         }
 
         public async Task<UsuarioEntity?> BuscarUsuarioByIdAsync(int id)
         {
 
-            var usuario = await _context.Usuario.AsNoTracking().Include(u => u.Aluno).Include(u => u.Professor).Include(u => u.Aluno.Turma).Include(u => u.Professor.TurmasResponsaveis).FirstOrDefaultAsync(u => u.Id == id);
+            var result = await _context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
 
+            if (result is null)
+            {
+                return null;
+            }
 
-            return usuario;
-
+            return result;
         }
 
-        public async Task<bool> FazerCadastroAsync(string email, string senha, string? nome)
+        public async Task<bool> FazerCadastroAsync(UsuarioEntity usuario)
         {
-            
 
-           
+            var existe = await _context.Usuarios.AsNoTracking().AnyAsync(u => u.Email.Equals(usuario.Email));
 
-            //normalização do email tirando espaço e colocando em minusculo
-            email = email.Trim().ToLower();
-
-
-        
-            string nomeUsuarioGenerico;
-
-            if (nome == null)
+            if (!existe)
             {
-                nomeUsuarioGenerico = "usuario" + (rnd.Next());
+                await _context.Usuarios.AddAsync(usuario);
+                await SalvarAsync();
+                return true;
             }
             else
             {
-                nomeUsuarioGenerico = nome;
+                return false;
             }
-
-            //criando a entidade(model/ domain)
-            UsuarioEntity usuario = UsuarioEntity.CriarUsuario(nomeUsuarioGenerico,email);
-
-            var senhaHash = _senhaHasher.Hash(senha);
-
-
-            usuario.MudarSenha(senhaHash);
-              
-                
-                //adicionando no contexto do banco
-            await _context.Usuario.AddAsync(usuario);
-                //salvando
-            await _context.SaveChangesAsync();
-
-
-            return true;
         }
 
         public async Task<bool> RemoverUsuarioIdAsync(int id)
         {
 
-            var usuario = await _context.Usuario.FirstOrDefaultAsync(u => u.Id == id);
+            var result = await _context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u=> u.Id == id);
 
-            if (usuario == null)
-            {
-                return false;
-    
-            }
-
-            _context.Remove(usuario);
-            await _context.SaveChangesAsync();
-
-            return true;
-        }
-
-        public  async Task <bool> VincularUsuarioAsync(int id, CargoEnum cargo)
-        {
-            
-
-            var usuarioBanco = await _context.Usuario.Include(u => u.Professor).Include(u => u.Aluno).FirstOrDefaultAsync(u => u.Id == id);
-            if (usuarioBanco == null)
+            if (result is null)
             {
                 return false;
             }
-
-
-            if (cargo == CargoEnum.PROFESSOR)
+            else
             {
-
-                var professor = ProfessorEntity.CriarProfessor();
-
-                usuarioBanco.DefinirComoProfessor(professor);
-
-                await _context.SaveChangesAsync();
-
+                _context.Usuarios.Remove(result);
+                await SalvarAsync();
                 return true;
             }
-            else if(cargo == CargoEnum.ALUNO)
-            {
-                var aluno = AlunoEntity.CriarAluno(rnd.Next());
-
-                usuarioBanco.DefinirComoAluno(aluno);
-
-                await _context.SaveChangesAsync();
-                return true;
-            }
-
-
-            return true;
-
         }
 
         public async Task SalvarAsync()
@@ -187,5 +108,6 @@ namespace Infra.Repositories
             await _context.SaveChangesAsync();
         }
 
+      
     }
 }

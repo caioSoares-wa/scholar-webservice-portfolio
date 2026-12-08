@@ -30,25 +30,35 @@ namespace Infra.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Bairro")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("CEP")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("varchar(9)");
+
+                    b.Property<string>("Complemento")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<DateTime?>("DataDaInscricao")
                         .HasColumnType("datetime(6)");
 
                     b.Property<DateTime?>("DataDaValidadeDaInscricao")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("Logradouro")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<int>("Matricula")
+                        .HasMaxLength(50)
                         .HasColumnType("int");
-
-                    b.Property<string>("NotaExtra")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("NotasMaterias")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("NotasTrabalhos")
-                        .IsRequired()
-                        .HasColumnType("longtext");
 
                     b.Property<int?>("TurmaId")
                         .HasColumnType("int");
@@ -58,12 +68,131 @@ namespace Infra.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Matricula")
+                        .IsUnique();
+
                     b.HasIndex("TurmaId");
 
                     b.HasIndex("UsuarioId")
                         .IsUnique();
 
                     b.ToTable("Alunos");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EventoEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<DateTime>("Fim")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("Inicio")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Materia")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("ProfessorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TipoEvento")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("TurmaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfessorId");
+
+                    b.HasIndex("TurmaId");
+
+                    b.ToTable("Eventos");
+                });
+
+            modelBuilder.Entity("Domain.Entities.NotaEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlunoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<int>("EventoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Materia")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("TipoNota")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int>("Valor")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ValorMaximo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlunoId");
+
+                    b.HasIndex("EventoId", "AlunoId")
+                        .IsUnique();
+
+                    b.ToTable("Notas");
+                });
+
+            modelBuilder.Entity("Domain.Entities.PresencaEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlunoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EventoId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Presente")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventoId");
+
+                    b.HasIndex("AlunoId", "EventoId")
+                        .IsUnique();
+
+                    b.ToTable("Presencas");
                 });
 
             modelBuilder.Entity("Domain.Entities.ProfessorEntity", b =>
@@ -94,14 +223,10 @@ namespace Infra.Migrations
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("NumeroSala")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ProfessorId")
+                        .HasMaxLength(50)
                         .HasColumnType("int");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ProfessorId");
 
                     b.ToTable("Turmas");
                 });
@@ -114,115 +239,102 @@ namespace Infra.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Cargo")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
 
                     b.Property<string>("Nome")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
 
                     b.Property<string>("SenhaHash")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Usuario");
+                    b.ToTable("Usuarios");
                 });
 
             modelBuilder.Entity("Domain.Entities.AlunoEntity", b =>
                 {
-                    b.HasOne("Domain.Entities.TurmaEntity", "Turma")
-                        .WithMany("Alunos")
+                    b.HasOne("Domain.Entities.TurmaEntity", null)
+                        .WithMany()
                         .HasForeignKey("TurmaId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Domain.Entities.UsuarioEntity", null)
-                        .WithOne("Aluno")
+                        .WithOne()
                         .HasForeignKey("Domain.Entities.AlunoEntity", "UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
 
-                    b.OwnsOne("Domain.ValueObjects.EnderecoVO", "Endereco", b1 =>
-                        {
-                            b1.Property<int>("AlunoEntityId")
-                                .HasColumnType("int");
-
-                            b1.Property<string>("Bairro")
-                                .IsRequired()
-                                .HasColumnType("longtext")
-                                .HasColumnName("Endereco_Bairro");
-
-                            b1.Property<string>("CEP")
-                                .IsRequired()
-                                .HasColumnType("longtext")
-                                .HasColumnName("Endereco_CEP");
-
-                            b1.Property<string>("Complemento")
-                                .IsRequired()
-                                .HasColumnType("longtext")
-                                .HasColumnName("Endereco_Complemento");
-
-                            b1.Property<string>("Logradouro")
-                                .IsRequired()
-                                .HasColumnType("longtext")
-                                .HasColumnName("Endereco_Logradouro");
-
-                            b1.HasKey("AlunoEntityId");
-
-                            b1.ToTable("Alunos");
-
-                            b1.WithOwner()
-                                .HasForeignKey("AlunoEntityId");
-                        });
-
-                    b.Navigation("Endereco")
+            modelBuilder.Entity("Domain.Entities.EventoEntity", b =>
+                {
+                    b.HasOne("Domain.Entities.ProfessorEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ProfessorId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Turma");
+                    b.HasOne("Domain.Entities.TurmaEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TurmaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.NotaEntity", b =>
+                {
+                    b.HasOne("Domain.Entities.AlunoEntity", null)
+                        .WithMany()
+                        .HasForeignKey("AlunoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.EventoEntity", null)
+                        .WithMany()
+                        .HasForeignKey("EventoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.PresencaEntity", b =>
+                {
+                    b.HasOne("Domain.Entities.AlunoEntity", null)
+                        .WithMany()
+                        .HasForeignKey("AlunoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.EventoEntity", null)
+                        .WithMany()
+                        .HasForeignKey("EventoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Entities.ProfessorEntity", b =>
                 {
                     b.HasOne("Domain.Entities.UsuarioEntity", null)
-                        .WithOne("Professor")
+                        .WithOne()
                         .HasForeignKey("Domain.Entities.ProfessorEntity", "UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Domain.Entities.TurmaEntity", b =>
-                {
-                    b.HasOne("Domain.Entities.ProfessorEntity", null)
-                        .WithMany("TurmasResponsaveis")
-                        .HasForeignKey("ProfessorId")
-                        .OnDelete(DeleteBehavior.SetNull);
-                });
-
-            modelBuilder.Entity("Domain.Entities.ProfessorEntity", b =>
-                {
-                    b.Navigation("TurmasResponsaveis");
-                });
-
-            modelBuilder.Entity("Domain.Entities.TurmaEntity", b =>
-                {
-                    b.Navigation("Alunos");
-                });
-
-            modelBuilder.Entity("Domain.Entities.UsuarioEntity", b =>
-                {
-                    b.Navigation("Aluno");
-
-                    b.Navigation("Professor");
                 });
 #pragma warning restore 612, 618
         }
