@@ -10,6 +10,7 @@ namespace Domain.Repositories
     {
         Task<ProfessorEntity?> AdicionarProfessorAsync(ProfessorEntity professor);
         Task<ProfessorEntity?> BuscarProfessorPorIdAsync(int id);
+        Task<ProfessorEntity?> BuscarProfessorPorIdUsuarioAsync(int idUsuario);
         Task<List<ProfessorEntity>> BuscarTodosOsProfessoresAsync();
 
         Task<bool> RemoverProfessorAsync(ProfessorEntity professor);

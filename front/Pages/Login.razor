@@ -1,102 +1,124 @@
 ﻿@page "/login"
+@using MudBlazor
 @using front.Layout;
 @using front.DTOs;
 @using front.Enums;
 @inject front.StateContainers.UsuarioStateContainer estadoUsuario;
 @inject front.Services.LoginService loginService;
 @inject NavigationManager navigationManager;
+@inject front.Auth.CustomAuthStateProvider authProvider;
+@inject IJSRuntime js;
 @layout LoginLayout;
+@inject ISnackbar snackbar;
 
 
 
+<style>
+    .login-card .mud-input-label {
+        color: var(--cinza-texto);
+    }
 
-    <div class="card-principal">
+    .login-card .mud-input-label.mud-input-label-inputcontrol {
+        color: var(--cinza-texto);
+    }
 
-        <div class="container-label-login">
-            <label class="label-login">Login</label>
-        </div>
-    
+    .login-card .mud-input > input,
+    .login-card .mud-input-slot {
+        color: var(--texto);
+    }
+
+    .login-card .mud-input-outlined .mud-input-outlined-border {
+        border-color: var(--cinza-borda);
+    }
+
+    .login-card .mud-input-outlined:hover .mud-input-outlined-border {
+        border-color: var(--cinza-borda);
+    }
+
+    .login-card .mud-input-outlined.mud-focused .mud-input-outlined-border {
+        border-color: var(--vermelho);
+    }
+
+    .login-card .mud-input-label.mud-focused {
+        color: var(--vermelho);
+    }
+
+    .login-card .mud-checkbox .mud-typography {
+        color: var(--cinza-texto);
+    }
+
+    .login-card .mud-icon-root.mud-checkbox-icon {
+        color: var(--vermelho);
+    }
+
+    .login-card .mud-checkbox {
+        background-color: var(--cinza-borda);
+        border-color: var(--cinza-borda);
+        border-radius: 2px;
+        color: var(--cinza-texto);
+    }
+</style>
+
+<div style="flex:1; width:100%; min-height:calc(100vh - 170px); display:flex; align-items:center; justify-content:center; background:var(--cinza-fundo); padding:16px;">
+    <MudCard Class="login-card pa-4"
+             Elevation="8"
+             Style="background:var(--cinza-fundo); border:1px solid var(--cinza-borda); border-radius:2px; width:100%; max-width:400px;">
+
+        <MudStack AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.AccountCircle" Size="Size.Large" Style="color:var(--texto); font-size:56px;" />
+            <MudText Typo="Typo.h5" Style="color:var(--texto);">Login</MudText>
+        </MudStack>
+
+        <MudForm Model="@loginDTO" Class="pa-4">
+            <MudTextField T="string"
+                          InputType="InputType.Email"
+                          Label="Email"
+                          @bind-Value="loginDTO.Email"
+                          Variant="Variant.Outlined"
+                          Class="mb-4" />
+
+            <MudTextField T="string"
+                          InputType="InputType.Password"
+                          Label="Senha"
+                          @bind-Value="loginDTO.Senha"
+                          Variant="Variant.Outlined"
+                          Class="mb-4" />
+
+            <MudButton OnClick="BotaoLogin"
+                       Variant="Variant.Filled"
+                       FullWidth="true"
+                       Style="background:var(--vermelho); color:white; text-transform:none; font-weight:600;">
+                Entrar
+            </MudButton>
+        </MudForm>
+
+    </MudCard>
+</div>
+
+@code{
 
 
-        @*Substitui o form do HTML, vantagem dele para o hrml é que ele retem o clique e so deixa avançar via OnValidSubmit*@
-        <EditForm class="form" Model="@loginDTO" OnValidSubmit="BotaoLogin">
-
-            @*Le as anotações de validação que coloquei na DTO,sem ele o blazor n sabe as regras checadas*@
-            <DataAnnotationsValidator></DataAnnotationsValidator>
-
-            @*Exibe uma lista de erros encontrado no formulario,tudo como uma lista*@
-            <ValidationSummary></ValidationSummary>
-
-            <div class="container-email">
-                <label class="label-email">
-                    Email
-                </label>
-
-                    @* InputText do blazor, a diferença dele é que el usa funções blazor e é otimizado pro C#(como o @bindValue)*@
-                    <InputText id ="email" class="form-email" @bind-Value="loginDTO.Email"></InputText>
-
-            </div>
-            <div class="container-senha">
-                <label class="label-senha">
-                    Senha
-                </label>
-        
-                    <InputText id="senha"  type ="password" class="form-senha" @bind-Value="loginDTO.Senha"></InputText>
-            </div>
-
-
-                <div class="container-checkbox">
-                    @*Mesma coisa do inputText*@
-                    <InputCheckbox @bind-Value="loginDTO.LembrarDeMim">
-       
-                    </InputCheckbox>
-                    <label onclick="@MudarEstadoCheck">Lembrar de mim</label>
-                </div>
-               <button class="botao-submit" type="submit">Entrar</button>
-              
-
-        </EditForm>
-    </div>
-
- 
-@if (!string.IsNullOrEmpty(aviso))
-{
-    <div class="mensagem-aviso">
-        @aviso
-    </div>   
-}
-
-@code {
+    private LoginDTO loginDTO = new();
 
     private bool isAdmin = false;
 
 
 
-    private LoginDTO loginDTO = new LoginDTO();
 
-    private string aviso = string.Empty;
-
-    private void MudarEstadoCheck()
-    {
-        loginDTO.LembrarDeMim = !loginDTO.LembrarDeMim;
-    }
-
-    private void MudarTelaCadastro()
-    {
-        loginDTO.Email = "";
-        loginDTO.Senha = "";
-
-    }
 
 
     async Task BotaoLogin()
     {
 
-        var resposta =  await loginService.FazerLogin(loginDTO);    
+        isAdmin = false;
+
+        var resposta =  await loginService.FazerLogin(loginDTO);
+
 
         if (resposta == null)
         {
-            aviso = "Verifique suas credencias e tente novamente!";
+            snackbar.Add("Verifique suas credenciais e tente novamente!");
+
             return;
         }
 
@@ -111,30 +133,69 @@
         estadoUsuario.GuardarTokenLocal(resposta.Token);
         estadoUsuario.SalvarUsuario(resposta);
 
+        authProvider.NotificarLogin(resposta.Token);
+
+
 
         ConcluirLogin();
-
 
         return;
     }
 
     private void ConcluirLogin()
-
     {
         if(isAdmin){
-            navigationManager.NavigateTo("/admin");
+
+
+
+            navigationManager.NavigateTo("/admin/home");
+
         }
-        else
+
+        if (estadoUsuario.Cargo == CargoEnum.ALUNO)
         {
+            navigationManager.NavigateTo("/aluno/home");
 
-            navigationManager.NavigateTo("/");
-
+        }
+        if (estadoUsuario.Cargo == CargoEnum.PROFESSOR)
+        {
+            navigationManager.NavigateTo("/professor/home");
         }
 
     }
 
 
 
- 
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        if (estadoUsuario.Cargo != null && estadoUsuario.Cargo != CargoEnum.NAOLISTADO )
+        {
+
+            if (estadoUsuario.Cargo == CargoEnum.ALUNO)
+            {
+                navigationManager.NavigateTo("/aluno/home");
+                return;
+            }
+
+            if (estadoUsuario.Cargo == CargoEnum.PROFESSOR)
+            {
+                navigationManager.NavigateTo("/professor/home");
+                return;
+            }
+
+            navigationManager.NavigateTo(estadoUsuario.Cargo == CargoEnum.ADMIN ? "/admin/home" : "/login");
+
+
+        }
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+     
+    }
+
 
 }

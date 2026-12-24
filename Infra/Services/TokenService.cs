@@ -29,8 +29,7 @@ namespace Infra.Services
             {
                 new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(ClaimTypes.Role, usuario.Cargo.ToString())
-
+                new Claim(ClaimTypes.Role, usuario.Cargo.ToString()),
             };
 
 

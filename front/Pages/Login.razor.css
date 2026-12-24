@@ -6,7 +6,7 @@
     box-sizing: border-box;
     background: var(--superficie);
     border: 1px solid var(--cinza-borda);
-    border-radius: 4px;
+    border-radius: 2px;
 }
 
     .card-principal ::deep .form {
@@ -35,7 +35,7 @@
     background: var(--cinza-fundo);
     color: var(--texto);
     border: 1px solid var(--cinza-borda);
-    border-radius: 8px;
+    border-radius: 2px;
     font-size: 15px;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -132,3 +132,4 @@
     padding-bottom: 15px;
    font-size: 20px;
 }
+

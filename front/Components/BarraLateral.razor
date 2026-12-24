@@ -1,0 +1,158 @@
+﻿@using MudBlazor;
+@inject front.StateContainers.UsuarioStateContainer usuarioStateContainer;
+@inject NavigationManager navigationManager;
+@using Enums;
+@using front.Components;
+@implements IDisposable
+
+
+<style>
+
+    
+    .botao-logout:hover {
+        background-color: rgb(255, 0, 0 , 0.5);
+        border:initial;
+        border-radius:2px;
+        transition: background-color 0.1s ease;
+    }
+
+</style>
+
+
+<MudDrawer Open="true"
+           Variant="DrawerVariant.Mini"
+           OpenMiniOnHover="true"
+           Elevation="0"
+           ClipMode="DrawerClipMode.Never"
+           Style="background-color: #141417; border-right: 1px solid #27272A;">
+    <MudNavMenu Color="Color.Primary">
+        <MudDrawerHeader>
+            <MudImage Src="/Icons/escolaIcon.png" Alt="Logo" Height="50" Width="50" ObjectFit="ObjectFit.Contain"></MudImage>
+            <MudText Style="color:#D4D4D8 ; padding-left:20px" Class="fw-bold">PROJETO ESCOLAR</MudText>
+        </MudDrawerHeader>
+
+        @if (usuarioStateContainer.Cargo == CargoEnum.PROFESSOR)
+        {
+            <MudNavLink Href="/" Match="NavLinkMatch.All"
+                        Icon="@Icons.Material.Filled.Dashboard">Dashboard</MudNavLink>
+            <MudNavLink Href="/agenda" Icon="@Icons.Material.Filled.CalendarMonth">Minha Agenda</MudNavLink>
+            <MudNavLink Href="/turmas" Icon="@Icons.Material.Filled.Group">Minhas Turmas</MudNavLink>
+            <MudNavLink Href="/notas" Icon="@Icons.Material.Filled.EditNote">Lançar Notas</MudNavLink>
+            <MudNavLink Href="/presenca" Icon="@Icons.Material.Filled.CheckBox">Lista de Presença</MudNavLink>
+            <MudDivider Class="my-2" />
+            <MudNavGroup Title="Acadêmico" Icon="@Icons.Material.Filled.School" Expanded="false">
+                <MudNavLink Href="/material" Icon="@Icons.Material.Filled.MenuBook">Material de Aula</MudNavLink>
+                <MudNavLink Href="/eventos" Icon="@Icons.Material.Filled.Event">Eventos & Provas</MudNavLink>
+                <MudNavLink Href="/comunicados" Icon="@Icons.Material.Filled.Campaign">Comunicados</MudNavLink>
+            </MudNavGroup>
+        }
+        else if (usuarioStateContainer.Cargo == CargoEnum.ALUNO)
+        {
+            <MudNavLink Href="/" Match="NavLinkMatch.All"
+                        Icon="@Icons.Material.Filled.Dashboard">Dashboard</MudNavLink>
+            <MudNavLink Href="/agenda" Icon="@Icons.Material.Filled.CalendarMonth">Minha Agenda</MudNavLink>
+            <MudNavLink Href="/turmas" Icon="@Icons.Material.Filled.Group">Minha Turma</MudNavLink>
+            <MudNavLink Href="/notas" Icon="@Icons.Material.Filled.EditNote">Minhas Notas</MudNavLink>
+            <MudNavLink Href="/presenca" Icon="@Icons.Material.Filled.CheckBox">Minha Presença</MudNavLink>
+            <MudDivider Class="my-2" />
+            <MudNavGroup Title="Acadêmico" Icon="@Icons.Material.Filled.School" Expanded="false">
+                <MudNavLink Href="/material" Icon="@Icons.Material.Filled.MenuBook">Material de Aula</MudNavLink>
+                <MudNavLink Href="/eventos" Icon="@Icons.Material.Filled.Event">Eventos & Provas</MudNavLink>
+                <MudNavLink Href="/comunicados" Icon="@Icons.Material.Filled.Campaign">Comunicados</MudNavLink>
+            </MudNavGroup>
+        }
+        else if (usuarioStateContainer.Cargo == CargoEnum.ADMIN)
+        {
+            <MudNavLink Href="/admin/home" Match="NavLinkMatch.All"
+                        Icon="@Icons.Material.Filled.Dashboard">Dashboard</MudNavLink>
+            <MudNavLink Href="/admin/usuarios" Icon="@Icons.Material.Filled.Group">Usuarios</MudNavLink>
+            <MudNavLink Href="/admin/eventos" Icon="@Icons.Material.Filled.EditNote">Eventos</MudNavLink>
+            <MudNavLink Href="/admin/presenca" Icon="@Icons.Material.Filled.Check">Presenças</MudNavLink>
+            <MudNavLink Href="/admin/notas" Icon="@Icons.Material.Filled.FormatListNumbered">Notas</MudNavLink>
+            <MudDivider Class="my-2"></MudDivider>
+            <MudNavLink @onclick="FazerLogout" Class="botao-logout" Icon="@Icons.Material.Filled.Logout">Sair</MudNavLink>
+            
+        }
+    </MudNavMenu>
+</MudDrawer>
+
+
+
+
+
+@code {
+
+
+    private CargoEnum? Cargo;
+
+    //salva o caminho atual da pagina
+    private string caminhoAtual = string.Empty;
+
+
+    private async void  FazerLogout()
+    {
+        await usuarioStateContainer.FazerLogout();
+        navigationManager.NavigateTo("/login", forceLoad:true);
+    }
+
+    //quando iniciar
+    protected override Task OnInitializedAsync()
+    {
+
+        //manda para o metodo de atualizar a rota
+        AtualizarRota();
+
+        // aponta para o metodo, e o += inscreve ele no evento de "locationchanged"
+        navigationManager.LocationChanged += AoMudarLocalizacao;
+
+        usuarioStateContainer.OnChange += AtualizarCargo;
+
+        Console.WriteLine(Cargo);
+        return base.OnInitializedAsync();
+    }
+
+
+    protected override void OnInitialized()
+    {
+        usuarioStateContainer.OnChange += StateHasChanged;
+    }
+
+
+    private void AtualizarCargo()
+    {
+        Cargo = usuarioStateContainer.Cargo;
+
+        Console.WriteLine(Cargo);
+        StateHasChanged();
+    }
+
+    //metodo para "ver" que rota estamos
+    private void AtualizarRota()
+    {
+        //atualiza a variavel com o caminho atual da pagina
+        //cortamos o dominio (https://localhost:8080) e devolvemos apenas "admin" ou "aluno"
+        caminhoAtual = navigationManager.ToBaseRelativePath(navigationManager.Uri);
+        //notifica que o estado mudou
+        //o que implica que a tela precisa se redesenhar
+        StateHasChanged();
+    }
+
+    //metodo que escuta a mudança de pagina
+    // object? sender é obrigatorio pelo LocationChanged, sendo o proprio quem disparou o evento
+    private void AoMudarLocalizacao(object? sender, LocationChangedEventArgs e)
+    {
+
+        AtualizarRota();
+        StateHasChanged();
+    }
+
+    //exectuado automaticamente quando o componente é fechado
+    public void Dispose()
+    {
+        //cancela a inscrição do evento do location
+        navigationManager.LocationChanged -= AoMudarLocalizacao;
+        usuarioStateContainer.OnChange -= StateHasChanged;
+    }
+
+   
+}

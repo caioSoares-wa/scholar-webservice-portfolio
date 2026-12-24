@@ -37,6 +37,17 @@ namespace Infra.Repositories
             return await _context.Turmas.AsNoTracking().ToListAsync();
         }
 
+        public async Task<List<AlunoEntity>> BuscarTodosAlunoDaTurmaAsync(int idTurma)
+        {
+            return await _context.Alunos.AsNoTracking().Where(a => a.TurmaId == idTurma).ToListAsync();
+        }
+
+        public async Task<List<TurmaEntity>> BuscarTodasAsTurmasPorProfessorIdAsync(int professorId)
+        {
+            var result = await _context.Turmas.Where(t => t.ProfessorId == professorId).ToListAsync();
+            return result;
+        }
+
         public async Task<TurmaEntity?> BuscarTurmaPorIdAsync(int id)
         {
 

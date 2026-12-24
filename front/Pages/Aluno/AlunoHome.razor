@@ -1,0 +1,133 @@
+﻿@page "/aluno/home"
+@using MudBlazor
+@layout AlunoLayout;
+@using front.StateContainers;
+@using front.DTOs;
+
+@using front.Services;
+
+@inject UsuarioStateContainer usuarioState;
+
+
+<div class="container-visao-geral">
+
+    <MudText>
+        Visão Geral
+    </MudText>
+    <MudText>
+        Acompanhe sua rotina escolar
+    </MudText>
+</div>
+
+
+<div class="container-apresentacao">
+
+    <div class="espaco-aluno-chard">
+        <MudIcon> icone estrelinha</MudIcon>
+
+        <MudText>
+            Olá, @nomeUsuario
+        </MudText>
+        <MudText>
+            Confira suas aulas, organize as entregas e acompanhe seu desempenho escolar.
+        </MudText>
+
+        <MudButton>
+            Ver minha agenda
+            <MudIcon>
+                icone seta
+            </MudIcon>
+        </MudButton>
+    </div>
+
+    <MudImage>
+        imagem escolar
+    </MudImage>
+</div>
+
+<MudGrid Spacing="3">
+
+    <MudItem>
+
+
+        <MudIcon>icone disciplina</MudIcon>
+        <MudText>
+            Minhas disciplinas
+        </MudText>
+
+        <MudText>
+            @numeroDisciplinas
+        </MudText>
+
+        <MudText>
+            neste ano letivo
+        </MudText>
+    </MudItem>
+
+    <MudItem>
+
+        <MudIcon>icone atividade pendentes</MudIcon>
+        <MudText>
+            Atividades pendentes
+        </MudText>
+
+        <MudText>
+            @numeroAtividadesPendentes
+        </MudText>
+
+        <MudText>
+            @concluidas
+        </MudText>
+
+    </MudItem>
+
+    <MudItem>
+
+        <MudIcon>icone frequencia</MudIcon>
+        <MudText>
+            Frequência geral
+        </MudText>
+
+        <MudText>
+            @presencaAluno
+        </MudText>
+
+        <MudText>
+            neste ano letivo
+        </MudText>
+
+    </MudItem>
+</MudGrid>
+
+<div class="container-aulas-hoje">
+
+    <MudText>
+        Aulas de hoje
+    </MudText>
+    <MudText>
+        @dataHoje
+    </MudText>
+
+    @foreach (var eventos in eventosAluno.Take(4))
+    {
+        
+    }
+
+</div>
+
+@code {
+    private string nomeUsuario = "";
+
+    private int numeroDisciplinas = 0;
+
+    private int numeroAtividadesPendentes = 0;
+
+    private string concluidas = "";
+
+    private string presencaAluno = "0%";
+
+    private string dataHoje = "";
+
+    private List<EventosAlunoDTO> eventosAluno = [];
+
+}

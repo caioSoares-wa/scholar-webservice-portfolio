@@ -1,0 +1,446 @@
+@page "/admin/eventos"
+@layout AdminLayout
+@using front.DTOs
+@using front.Enums
+@using front.Services
+@using MudBlazor
+@inject AdminFrontService AdminService
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+@attribute [Authorize(Roles = "ADMIN")]
+
+<MudText Typo="Typo.h4" Class="mb-4">Calendário de Eventos</MudText>
+
+<!-- Filtros: enviados para a API junto com a paginação -->
+<MudGrid Class="mb-4">
+    <MudItem xs="12" sm="6">
+        <!-- MudDatePicker usa @bind-Date (não @bind-Value) -->
+        <MudDatePicker @bind-Date="dataInicio" Label="Início" Class="w-100" />
+    </MudItem>
+    <MudItem xs="12" sm="6">
+        <MudDatePicker @bind-Date="dataFim" Label="Fim" Class="w-100" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Filtrar"
+                   StartIcon="@Icons.Material.Filled.FilterList">Filtrar</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="LimparFiltro" Class="ms-2"
+                   StartIcon="@Icons.Material.Filled.Clear">Limpar</MudButton>
+    </MudItem>
+</MudGrid>
+
+<!-- Cadastro de novo evento -->
+<MudExpansionPanels Elevation="1" Class="mb-4">
+    <MudExpansionPanel Text="Novo Evento" Expanded="@novoEventoExpandido">
+        <EditForm Model="novoEvento" OnValidSubmit="CriarEvento">
+            <DataAnnotationsValidator />
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="novoEvento.Descricao" Label="Descrição" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="TipoEventoEnum" @bind-Value="novoEvento.TipoEvento" Label="Tipo" Required="true" Class="w-100">
+                        <MudSelectItem Value="TipoEventoEnum.AULA">Aula</MudSelectItem>
+                        <MudSelectItem Value="TipoEventoEnum.PROVA">Prova</MudSelectItem>
+                        <MudSelectItem Value="TipoEventoEnum.ENTREGA">Entrega</MudSelectItem>
+                        <MudSelectItem Value="TipoEventoEnum.REUNIAO">Reunião</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="int" @bind-Value="materiaSelecionada" Label="Matéria" Class="w-100">
+                        <MudSelectItem Value="0">Nenhuma</MudSelectItem>
+                        <MudSelectItem Value="1">Matemática</MudSelectItem>
+                        <MudSelectItem Value="2">Português</MudSelectItem>
+                        <MudSelectItem Value="3">História</MudSelectItem>
+                        <MudSelectItem Value="4">Geografia</MudSelectItem>
+                        <MudSelectItem Value="5">Ciências</MudSelectItem>
+                        <MudSelectItem Value="6">Inglês</MudSelectItem>
+                        <MudSelectItem Value="7">Educação Física</MudSelectItem>
+                        <MudSelectItem Value="8">Arte</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="novoEvento.TurmaId" Label="Turma ID" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="novoEvento.ProfessorId" Label="Professor ID" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <!-- Campos próprios do picker, porque ele trabalha com DateTime? -->
+                    <MudDatePicker @bind-Date="inicioNovo" Label="Início" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudDatePicker @bind-Date="fimNovo" Label="Fim" Required="true" Class="w-100" />
+                </MudItem>
+            </MudGrid>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit"
+                       StartIcon="@Icons.Material.Filled.Add" Class="mt-2">
+                Criar Evento
+            </MudButton>
+        </EditForm>
+    </MudExpansionPanel>
+</MudExpansionPanels>
+
+<!-- Tabela paginada pelo servidor: ServerData no lugar de Items -->
+<MudTable @ref="tabela"
+          T="EventoAdminDTO"
+          ServerData="@CarregarTabela"
+          Hover="true"
+          Striped="true"
+          Elevation="1"
+          Loading="@carregando"
+          LoadingProgressColor="Color.Primary">
+    <HeaderContent>
+        <MudTh>Início</MudTh>
+        <MudTh>Fim</MudTh>
+        <MudTh>Tipo</MudTh>
+        <MudTh>Matéria</MudTh>
+        <MudTh>Descrição</MudTh>
+        <MudTh>Turma</MudTh>
+        <MudTh>Professor</MudTh>
+        <MudTh>Ações</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Início">@context.Inicio.ToString("dd/MM/yyyy HH:mm")</MudTd>
+        <MudTd DataLabel="Fim">@context.Fim.ToString("dd/MM/yyyy HH:mm")</MudTd>
+        <MudTd DataLabel="Tipo">
+            <MudChip T="string" Color="CorTipo(context.TipoEvento)" Size="Size.Small">@context.TipoEvento</MudChip>
+        </MudTd>
+        <MudTd DataLabel="Matéria">@(context.Materia?.ToString() ?? "—")</MudTd>
+        <MudTd DataLabel="Descrição">@context.Descricao</MudTd>
+        <MudTd DataLabel="Turma">@context.TurmaNome</MudTd>
+        <MudTd DataLabel="Professor">@context.ProfessorNome</MudTd>
+        <MudTd DataLabel="Ações">
+            <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
+                           OnClick="() => IniciarEdicao(context)" />
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
+                           OnClick="() => ConfirmarRemocao(context)" />
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        Nenhum evento no período.
+    </NoRecordsContent>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50 }" />
+    </PagerContent>
+</MudTable>
+
+<!-- Painel de edição -->
+@if (eventoEditando != null)
+{
+    <MudPaper Elevation="3" Class="mt-4 p-4">
+        <MudText Typo="Typo.h6">Editar Evento: @eventoEditando.Descricao</MudText>
+        <EditForm Model="eventoEditando" OnValidSubmit="SalvarEdicao">
+            <DataAnnotationsValidator />
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="eventoEditando.Descricao" Label="Descrição" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="TipoEventoEnum" @bind-Value="eventoEditando.TipoEvento" Label="Tipo" Required="true" Class="w-100">
+                        <MudSelectItem Value="TipoEventoEnum.AULA">Aula</MudSelectItem>
+                        <MudSelectItem Value="TipoEventoEnum.PROVA">Prova</MudSelectItem>
+                        <MudSelectItem Value="TipoEventoEnum.ENTREGA">Entrega</MudSelectItem>
+                        <MudSelectItem Value="TipoEventoEnum.REUNIAO">Reunião</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="int" @bind-Value="materiaEditando" Label="Matéria" Class="w-100">
+                        <MudSelectItem Value="0">Nenhuma</MudSelectItem>
+                        <MudSelectItem Value="1">Matemática</MudSelectItem>
+                        <MudSelectItem Value="2">Português</MudSelectItem>
+                        <MudSelectItem Value="3">História</MudSelectItem>
+                        <MudSelectItem Value="4">Geografia</MudSelectItem>
+                        <MudSelectItem Value="5">Ciências</MudSelectItem>
+                        <MudSelectItem Value="6">Inglês</MudSelectItem>
+                        <MudSelectItem Value="7">Educação Física</MudSelectItem>
+                        <MudSelectItem Value="8">Arte</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="eventoEditando.TurmaId" Label="Turma ID" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="eventoEditando.ProfessorId" Label="Professor ID" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudDatePicker @bind-Date="inicioEdicao" Label="Início" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudDatePicker @bind-Date="fimEdicao" Label="Fim" Required="true" Class="w-100" />
+                </MudItem>
+            </MudGrid>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Class="mt-2">
+                Salvar
+            </MudButton>
+            <MudButton Variant="Variant.Text" OnClick="CancelarEdicao" Class="mt-2 ms-2">
+                Cancelar
+            </MudButton>
+        </EditForm>
+    </MudPaper>
+}
+
+@code {
+    // Referência da tabela para recarregar os dados do servidor.
+    private MudTable<EventoAdminDTO>? tabela;
+
+    // Filtros enviados para a API.
+    private DateTime? dataInicio;
+    private DateTime? dataFim;
+
+    private bool carregando;
+    private bool novoEventoExpandido = true;
+
+    private EventoAdminDTO novoEvento = new()
+    {
+        TipoEvento = TipoEventoEnum.AULA,
+        Inicio = DateTime.Now,
+        Fim = DateTime.Now.AddHours(1)
+    };
+
+    // O MudDatePicker trabalha com DateTime?; convertemos ao salvar.
+    private DateTime? inicioNovo = DateTime.Now;
+    private DateTime? fimNovo = DateTime.Now.AddHours(1);
+
+    private int materiaSelecionada = 0;
+
+    private EventoAdminDTO? eventoEditando;
+    private int materiaEditando = 0;
+    private DateTime? inicioEdicao;
+    private DateTime? fimEdicao;
+
+    // A MudTable chama este método para cada página/busca.
+    private async Task<TableData<EventoAdminDTO>> CarregarTabela(
+        TableState state,
+        CancellationToken token)
+    {
+        carregando = true;
+
+        try
+        {
+            // state.Page é base 0; a API recebe página base 1.
+            var resultado = await AdminService.BuscarEventos(
+                dataInicio,
+                dataFim,
+                state.Page + 1,
+                state.PageSize);
+
+            // Items alimenta as linhas; TotalItems alimenta o pager.
+            return new TableData<EventoAdminDTO>
+            {
+                Items = resultado.Itens,
+                TotalItems = resultado.TotalItens
+            };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+
+            return new TableData<EventoAdminDTO>
+            {
+                Items = [],
+                TotalItems = 0
+            };
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    private async Task Filtrar()
+    {
+        if (tabela is null) return;
+
+        // Volta para a primeira página antes de recarregar com os filtros.
+        tabela.NavigateTo(0);
+        await tabela.ReloadServerData();
+    }
+
+    private async Task LimparFiltro()
+    {
+        dataInicio = null;
+        dataFim = null;
+
+        await Filtrar();
+    }
+
+    private async Task RecarregarTabela()
+    {
+        if (tabela is not null)
+            await tabela.ReloadServerData();
+    }
+
+    // Converte o valor do select de matéria para o enum do DTO.
+    private static MateriaEnum? IntParaMateria(int valor) => valor switch
+    {
+        1 => MateriaEnum.Matematica,
+        2 => MateriaEnum.LinguaPortuguesa,
+        3 => MateriaEnum.Historia,
+        4 => MateriaEnum.Geografia,
+        5 => MateriaEnum.Ciencias,
+        6 => MateriaEnum.LinguaInglesa,
+        7 => MateriaEnum.EducacaoFisica,
+        8 => MateriaEnum.Arte,
+        _ => null
+    };
+
+    // Converte o enum do DTO para o valor usado no select.
+    private static int MateriaParaInt(MateriaEnum? materia) => materia switch
+    {
+        MateriaEnum.Matematica => 1,
+        MateriaEnum.LinguaPortuguesa => 2,
+        MateriaEnum.Historia => 3,
+        MateriaEnum.Geografia => 4,
+        MateriaEnum.Ciencias => 5,
+        MateriaEnum.LinguaInglesa => 6,
+        MateriaEnum.EducacaoFisica => 7,
+        MateriaEnum.Arte => 8,
+        _ => 0
+    };
+
+    // A entidade exige matéria para AULA, PROVA e ENTREGA.
+    private static bool ExigeMateria(TipoEventoEnum tipo) =>
+        tipo is TipoEventoEnum.AULA or TipoEventoEnum.PROVA or TipoEventoEnum.ENTREGA;
+
+    private async Task CriarEvento()
+    {
+        if (!inicioNovo.HasValue || !fimNovo.HasValue)
+        {
+            Snackbar.Add("Informe as datas de início e fim.", Severity.Warning);
+            return;
+        }
+
+        // O picker escolhe a data; preservamos o horário atual do DTO.
+        novoEvento.Inicio = inicioNovo.Value.Date + novoEvento.Inicio.TimeOfDay;
+        novoEvento.Fim = fimNovo.Value.Date + novoEvento.Fim.TimeOfDay;
+        novoEvento.Materia = IntParaMateria(materiaSelecionada);
+
+        if (ExigeMateria(novoEvento.TipoEvento) && novoEvento.Materia is null)
+        {
+            Snackbar.Add("Selecione uma matéria para este tipo de evento.", Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            await AdminService.CriarEvento(novoEvento);
+            Snackbar.Add("Evento criado!", Severity.Success);
+
+            // Reseta o formulário e os campos de data do picker.
+            var agora = DateTime.Now;
+            novoEvento = new EventoAdminDTO
+            {
+                TipoEvento = TipoEventoEnum.AULA,
+                Inicio = agora,
+                Fim = agora.AddHours(1)
+            };
+            inicioNovo = agora;
+            fimNovo = agora.AddHours(1);
+            materiaSelecionada = 0;
+
+            await RecarregarTabela();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private void IniciarEdicao(EventoAdminDTO e)
+    {
+        // Copia o evento para edição, preservando os dados mostrados na tabela.
+        eventoEditando = new EventoAdminDTO
+        {
+            Id = e.Id,
+            Descricao = e.Descricao,
+            TipoEvento = e.TipoEvento,
+            Materia = e.Materia,
+            TurmaId = e.TurmaId,
+            ProfessorId = e.ProfessorId,
+            Inicio = e.Inicio,
+            Fim = e.Fim
+        };
+
+        materiaEditando = MateriaParaInt(e.Materia);
+        inicioEdicao = e.Inicio;
+        fimEdicao = e.Fim;
+    }
+
+    private async Task SalvarEdicao()
+    {
+        if (eventoEditando == null) return;
+
+        if (!inicioEdicao.HasValue || !fimEdicao.HasValue)
+        {
+            Snackbar.Add("Informe as datas de início e fim.", Severity.Warning);
+            return;
+        }
+
+        // Reaplica as datas escolhidas preservando o horário original.
+        eventoEditando.Inicio = inicioEdicao.Value.Date + eventoEditando.Inicio.TimeOfDay;
+        eventoEditando.Fim = fimEdicao.Value.Date + eventoEditando.Fim.TimeOfDay;
+        eventoEditando.Materia = IntParaMateria(materiaEditando);
+
+        if (eventoEditando.Fim < eventoEditando.Inicio)
+        {
+            Snackbar.Add("A data de fim não pode ser anterior à de início.", Severity.Warning);
+            return;
+        }
+
+        if (ExigeMateria(eventoEditando.TipoEvento) && eventoEditando.Materia is null)
+        {
+            Snackbar.Add("Selecione uma matéria para este tipo de evento.", Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            await AdminService.AtualizarEvento(eventoEditando.Id, eventoEditando);
+            Snackbar.Add("Salvo!", Severity.Success);
+            eventoEditando = null;
+
+            await RecarregarTabela();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private void CancelarEdicao() => eventoEditando = null;
+
+    private async Task ConfirmarRemocao(EventoAdminDTO evento)
+    {
+        // Confirmação nativa do MudBlazor; evita apagar sem querer.
+        var confirmado = await DialogService.ShowMessageBoxAsync(
+            "Remover evento",
+            $"Deseja remover o evento \"{evento.Descricao}\"?",
+            yesText: "Remover",
+            cancelText: "Cancelar");
+
+        if (confirmado != true) return;
+
+        try
+        {
+            await AdminService.RemoverEvento(evento.Id);
+            Snackbar.Add("Removido.", Severity.Success);
+
+            // Recarrega do servidor para atualizar a página e o total.
+            await RecarregarTabela();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private static Color CorTipo(TipoEventoEnum t) => t switch
+    {
+        TipoEventoEnum.AULA => Color.Info,
+        TipoEventoEnum.PROVA => Color.Error,
+        TipoEventoEnum.ENTREGA => Color.Warning,
+        TipoEventoEnum.REUNIAO => Color.Success,
+        _ => Color.Default
+    };
+}

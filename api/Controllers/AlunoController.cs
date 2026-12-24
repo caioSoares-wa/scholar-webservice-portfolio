@@ -9,7 +9,8 @@ namespace api.Controllers
 {
     [ApiController]
     [Route("api/aluno")]
-    [Authorize(Roles = "ALUNO")]
+    [Authorize]
+
     public class AlunoController : ControllerBase
     {
 

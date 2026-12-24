@@ -1,12 +1,41 @@
-﻿@using front.Components
+﻿@using MudBlazor
+@using front.Components
+@inject front.StateContainers.UsuarioStateContainer usuarioStateContainer;
+@inject front.Auth.CustomAuthStateProvider authProvider;
 @inherits LayoutComponentBase
 
-<Header></Header>
-<div class="page">
-    <main>
+
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <BarraLateral />
+
+    <MudMainContent class="pa-4">
         <article class="content">
             @Body
         </article>
-        <Footer></Footer>
-    </main>
-</div>
+        <Footer />
+    </MudMainContent>
+</MudLayout>
+
+
+@code{
+
+    protected override async Task OnInitializedAsync()
+    {
+        //toda tela ele pega o estado do usuario inteiro
+        await usuarioStateContainer.RestaurarSessao();
+
+        if (usuarioStateContainer.Token is not null)
+        {
+            authProvider.NotificarLogin(usuarioStateContainer.Token);
+        }
+
+       
+    }
+
+}

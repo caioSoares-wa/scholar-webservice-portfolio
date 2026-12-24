@@ -1,0 +1,101 @@
+@page "/admin/notas"
+@layout AdminLayout
+@using front.DTOs
+@using front.Services
+@using MudBlazor
+@inject AdminFrontService AdminService
+@inject ISnackbar Snackbar
+
+@attribute [Authorize(Roles = "ADMIN")]
+
+<MudText Typo="Typo.h4" Class="mb-4">Notas dos Alunos</MudText>
+
+<MudTable Items="@alunosComNotas" Hover="true" Striped="true" Elevation="1">
+    <HeaderContent>
+        <MudTh>Matrícula</MudTh>
+        <MudTh>Aluno</MudTh>
+        <MudTh>Médias por Matéria</MudTh>
+        <MudTh>Ações</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Matrícula">@context.Matricula</MudTd>
+        <MudTd DataLabel="Aluno">@context.Nome</MudTd>
+        <MudTd DataLabel="Médias">
+            @foreach (var n in context.Notas)
+            {
+                <MudChip T="string" Color="Color.Info" Size="Size.Small" Class="me-1 mb-1">
+                    @n.Materia: @n.Media.ToString("0.0")
+                </MudChip>
+            }
+        </MudTd>
+        <MudTd DataLabel="Ações">
+            <MudIconButton Icon="@Icons.Material.Filled.Visibility" Color="Color.Primary" Size="Size.Small"
+                           OnClick="() => VerDetalhes(context.Id)" />
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        Nenhum aluno encontrado.
+    </NoRecordsContent>
+</MudTable>
+
+@if (alunoSelecionado != null)
+{
+    <MudPaper Elevation="3" Class="mt-4 p-4">
+        <MudText Typo="Typo.h6">Notas de @alunoSelecionado.Nome</MudText>
+        <MudTable Items="@notasDetalhadas" Hover="true" Striped="true" Elevation="0">
+            <HeaderContent>
+                <MudTh>Matéria</MudTh>
+                <MudTh>Tipo</MudTh>
+                <MudTh>Nota</MudTh>
+                <MudTh>Máxima</MudTh>
+                <MudTh>Descrição</MudTh>
+                <MudTh>Professor</MudTh>
+                <MudTh>Data</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Matéria">@context.Materia</MudTd>
+                <MudTd DataLabel="Tipo">@context.TipoNota</MudTd>
+                <MudTd DataLabel="Nota">@context.Nota / @context.NotaMaxima</MudTd>
+                <MudTd DataLabel="Descrição">@context.Descricao</MudTd>
+                <MudTd DataLabel="Professor">@context.ProfessorNome</MudTd>
+                <MudTd DataLabel="Data">@context.DataLancamento.ToString("dd/MM/yyyy")</MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                Nenhuma nota lançada.
+            </NoRecordsContent>
+        </MudTable>
+        <MudButton Variant="Variant.Text" OnClick="() => alunoSelecionado = null" Class="mt-2">
+            Fechar
+        </MudButton>
+    </MudPaper>
+}
+
+@code {
+    private List<AlunoComNotasDTO> alunosComNotas = [];
+    private List<NotaAdminDTO> notasDetalhadas = [];
+    private AlunoComNotasDTO? alunoSelecionado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarNotas();
+    }
+
+    private async Task CarregarNotas()
+    {
+        try { alunosComNotas = await AdminService.BuscarNotasTodosAlunos(); }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+
+    private async Task VerDetalhes(int alunoId)
+    {
+        try
+        {
+            alunoSelecionado = alunosComNotas.FirstOrDefault(a => a.Id == alunoId);
+            if (alunoSelecionado != null)
+            {
+                notasDetalhadas = await AdminService.BuscarNotasAluno(alunoId);
+            }
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+}

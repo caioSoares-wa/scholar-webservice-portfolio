@@ -40,6 +40,24 @@ namespace Infra.Repositories
             
         }
 
+        public async Task<List<EventoEntity>> BuscarTodosOsEventosDoProfessorPeloIdAsync(int idProfessor)
+        {
+            return await _context.Eventos.AsNoTracking().Where(e => e.ProfessorId == idProfessor).ToListAsync();
+        }
+
+        public async Task<List<EventoEntity>?> BuscarEventosDoAlunoPeloIdAsync(int idAluno)
+        {
+            var aluno = await _context.Alunos.AsNoTracking().FirstOrDefaultAsync(a => a.Id == idAluno);
+            if (aluno is null)
+            {
+                return null;
+            }
+
+
+            return await _context.Eventos.AsNoTracking().Where(e => e.TurmaId == aluno.TurmaId).ToListAsync();
+        }
+
+
         public async Task<EventoEntity?> AtualizarEventoAsync(EventoEntity evento)
         {
       

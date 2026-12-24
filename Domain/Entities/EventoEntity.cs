@@ -112,11 +112,8 @@ namespace Domain.Entities
         }
         public void MudarDataDeInicio(DateTime data)
         {
-            if (data < DateTime.UtcNow)
-            {
-                throw new Exception("Data inválida.");
-            }
-            
+            // O formulário trabalha com data/hora local (MudDatePicker).
+            // A regra Fim >= Inicio é validada no EventoAdminService.
             Inicio = data;
         }
         public void MudarDataFinal(DateTime data)

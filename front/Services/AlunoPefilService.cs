@@ -14,42 +14,8 @@ namespace front.Services
         }
 
 
-        public async Task<AlunoDTO?> PegarInfo(string token)
-        {
-
-
-
-            var result = await _httpClient.GetFromJsonAsync<AlunoDTO>("api/info/aluno/eu");
-
-            if (result == null)
-            {
-                return null;
-            }
-
-            return result;
-        }
-
-        public async Task<int> atualizarTelefone(int numeroNovo)
-        {
-
-            return 1;
-        }
-
-        public async Task<string> AtualizarEmail(string emailNovo)
-        {
-            var result = _httpClient.PostAsJsonAsync("api/info/atualizar-email", emailNovo);
-
-
-
-            return "a";
-        }
-
-        public async Task atualizarSenha()
-        {
-
-
-        }
-
+      
+        
 
     }
 }

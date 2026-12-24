@@ -1,0 +1,62 @@
+@using MudBlazor
+@using front.Components
+@inject front.StateContainers.UsuarioStateContainer usuarioStateContainer
+@inject front.Auth.CustomAuthStateProvider authProvider
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="@TemaAdmin" IsDarkMode="true" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    
+    <BarraLateral></BarraLateral>
+    
+    <MudMainContent Class="pa-4">
+        <article class="content">
+            @Body
+        </article>
+        <Footer></Footer>
+    </MudMainContent>
+    
+</MudLayout>
+
+@code {
+
+    private MudTheme TemaAdmin = new MudTheme()
+    {
+        PaletteDark = new PaletteDark()
+    {
+        // Texto principal (cabeçalhos e células da tabela)
+        TextPrimary = "#E5E5E5",
+    
+        // Texto secundário e ícones padrão
+        TextSecondary = "#D4D4D8",
+        ActionDefault = "#E5E5E5", // Deixa ícones neutros (como o lápis, se não tiver Color) mais visíveis
+
+        // Linhas e divisórias da tabela
+        TableLines = "rgba(255, 255, 255, 0.12)",
+        TableStriped = "rgba(255, 255, 255, 0.04)", // Suaviza o efeito zebrado para não brigar com o texto
+        TableHover = "rgba(255, 255, 255, 0.08)"
+    },
+    PaletteLight = new PaletteLight()
+    {
+        TextPrimary = "#18181B",
+        TextSecondary = "#52525B"
+    }
+
+    };
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await usuarioStateContainer.RestaurarSessao();
+
+        if (usuarioStateContainer.Token is not null)
+        {
+            authProvider.NotificarLogin(usuarioStateContainer.Token);
+        }
+    }
+}

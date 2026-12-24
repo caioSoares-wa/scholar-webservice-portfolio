@@ -22,6 +22,7 @@ namespace api.Controllers
 
         [HttpPost]
         [Route("login")]
+        [AllowAnonymous]
         public async Task<ActionResult<LoginResponseDTO>> EfetuarLogin([FromBody] LoginDTO login)
         {
 
@@ -31,13 +32,16 @@ namespace api.Controllers
             }
 
 
+            try
+            {
+                var usuarioInfo = await _authService.FazerLoginAsync(login.Email, login.Senha);
+                return Ok(usuarioInfo);
+            }
+            catch (Exception ex) 
+            {
+                return BadRequest(ex.Message);
+            }
 
-            var usuarioInfo = await _authService.FazerLoginAsync(login.Email, login.Senha);
-
-
-
-
-            return Ok(usuarioInfo);
         }
 
 

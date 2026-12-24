@@ -1,0 +1,202 @@
+@page "/admin/usuarios"
+@layout AdminLayout
+@using front.DTOs
+@using front.Enums
+@using front.Services
+@using MudBlazor
+@inject AdminFrontService AdminService
+@inject ISnackbar Snackbar
+
+@attribute [Authorize(Roles = "ADMIN")]
+
+<MudText Typo="Typo.h4" Class="mb-4">Gerenciar Usuários</MudText>
+
+<MudTextField @bind-Value="searchString" Label="Buscar" Class="mb-4" Placeholder="Nome ou Email" />
+
+<MudExpansionPanels Elevation="1" Class="mb-4">
+    <MudExpansionPanel Text="Novo usuário">
+        <EditForm Model="novoUsuario" OnValidSubmit="CriarUsuario">
+            <DataAnnotationsValidator />
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="novoUsuario.Email" Label="Email" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="novoUsuario.Senha" Label="Senha" InputType="InputType.Password" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="CargoEnum" @bind-Value="novoUsuario.Cargo" Label="Cargo" Required="true" Class="w-100">
+                        <MudSelectItem Value="CargoEnum.ALUNO">Aluno</MudSelectItem>
+                        <MudSelectItem Value="CargoEnum.PROFESSOR">Professor</MudSelectItem>
+                        <MudSelectItem Value="CargoEnum.ADMIN">Admin</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+            </MudGrid>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit"
+                       StartIcon="@Icons.Material.Filled.PersonAdd" Class="mt-2">
+                Cadastrar
+            </MudButton>
+        </EditForm>
+    </MudExpansionPanel>
+</MudExpansionPanels>
+
+<MudTable Items="@usuariosFiltrados" Hover="true" Striped="true" Elevation="1">
+    <HeaderContent>
+        <MudTh>Id</MudTh>
+        <MudTh>Nome</MudTh>
+        <MudTh>Email</MudTh>
+        <MudTh>Cargo</MudTh>
+        <MudTh>Ações</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Id">@context.Id</MudTd>
+        <MudTd DataLabel="Nome">@context.Nome</MudTd>
+        <MudTd DataLabel="Email">@context.Email</MudTd>
+        <MudTd DataLabel="Cargo">
+            <MudChip T="string" Color="CorCargo(context.Cargo)" Size="Size.Small">@context.Cargo</MudChip>
+        </MudTd>
+        <MudTd DataLabel="Ações">
+            <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
+                           OnClick="() => IniciarEdicao(context)" />
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
+                           OnClick="() => ConfirmarRemocao(context.Id)" />
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        Nenhum usuário cadastrado.
+    </NoRecordsContent>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[]{10, 25, 50}" />
+    </PagerContent>
+</MudTable>
+
+@if (usuarioEditando != null)
+{
+    <MudPaper Elevation="3" Class="mt-4 p-4">
+        <MudText Typo="Typo.h6">Editar Usuário: @usuarioEditando.Nome</MudText>
+        <EditForm Model="usuarioEditando" OnValidSubmit="SalvarEdicao">
+            <DataAnnotationsValidator />
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="usuarioEditando.Nome" Label="Nome" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField @bind-Value="usuarioEditando.Email" Label="Email" Required="true" Class="w-100" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="CargoEnum" @bind-Value="usuarioEditando.Cargo" Label="Cargo" Required="true" Class="w-100">
+                        <MudSelectItem Value="CargoEnum.ALUNO">Aluno</MudSelectItem>
+                        <MudSelectItem Value="CargoEnum.PROFESSOR">Professor</MudSelectItem>
+                        <MudSelectItem Value="CargoEnum.ADMIN">Admin</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+            </MudGrid>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Class="mt-2">
+                Salvar
+            </MudButton>
+            <MudButton Variant="Variant.Text" OnClick="CancelarEdicao" Class="mt-2 ms-2">
+                Cancelar
+            </MudButton>
+        </EditForm>
+    </MudPaper>
+}
+
+@code {
+    private List<UsuarioDTO> usuarios = [];
+    private List<UsuarioDTO> usuariosFiltrados = [];
+    private LoginDTO novoUsuario = new() { Cargo = CargoEnum.ALUNO };
+    private string searchString = "";
+    private UsuarioDTO? usuarioEditando;
+    private int? idRemocaoPendente;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarUsuarios();
+    }
+
+    private async Task CarregarUsuarios()
+    {
+        try 
+        { 
+            usuarios = await AdminService.BuscarTodosUsuarios();
+            FiltrarUsuarios();
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+
+    private void FiltrarUsuarios()
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+        {
+            usuariosFiltrados = usuarios;
+        }
+        else
+        {
+            usuariosFiltrados = usuarios
+                .Where(u => u.Nome.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                           u.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
+
+    private async Task CriarUsuario()
+    {
+        try
+        {
+            await AdminService.CadastrarUsuario(novoUsuario);
+            Snackbar.Add("Usuário cadastrado!", Severity.Success);
+            novoUsuario = new LoginDTO { Cargo = CargoEnum.ALUNO };
+            await CarregarUsuarios();
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+
+    private void IniciarEdicao(UsuarioDTO u)
+    {
+        usuarioEditando = new UsuarioDTO
+        {
+            Id = u.Id,
+            Nome = u.Nome,
+            Email = u.Email,
+            Cargo = u.Cargo
+        };
+    }
+
+    private async Task SalvarEdicao()
+    {
+        if (usuarioEditando == null) return;
+        try
+        {
+            await AdminService.VincularUsuarioCargo(usuarioEditando.Id, usuarioEditando.Cargo);
+            Snackbar.Add("Salvo!", Severity.Success);
+            usuarioEditando = null;
+            await CarregarUsuarios();
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+
+    private void CancelarEdicao() => usuarioEditando = null;
+
+    private void ConfirmarRemocao(int id) => idRemocaoPendente = id;
+
+    private async Task RemoverConfirmado(int id)
+    {
+        try
+        {
+            await AdminService.RemoverUsuarioID(id);
+            usuarios.RemoveAll(u => u.Id == id);
+            FiltrarUsuarios();
+            Snackbar.Add("Removido.", Severity.Success);
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        finally { idRemocaoPendente = null; }
+    }
+
+    private Color CorCargo(CargoEnum c) => c switch
+    {
+        CargoEnum.ADMIN => Color.Error,
+        CargoEnum.PROFESSOR => Color.Info,
+        CargoEnum.ALUNO => Color.Success,
+        _ => Color.Default
+    };
+}

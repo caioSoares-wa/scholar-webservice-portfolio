@@ -1,0 +1,281 @@
+﻿@page "/admin/home"
+@using MudBlazor
+@layout AdminLayout
+@using front.DTOs
+@using front.Enums
+@using front.Services
+@inject AdminFrontService service
+@inject ISnackbar snackbar
+
+@attribute [Authorize(Roles = "ADMIN")]
+
+<div class="cabecalho-resumo">
+    <div>
+        <h2 class="titulo-pagina">Resumo</h2>
+        <p class="subtitulo-pagina">Visão geral da sua escola</p>
+    </div>
+
+    <MudButton Variant="Variant.Filled"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Refresh"
+               Disabled="@carregando"
+               OnClick="AtualizarDados">
+        @(carregando ? "Atualizando..." : "Atualizar Dados")
+    </MudButton>
+</div>
+
+<div class="container-resumo-info">
+    <div class="card-resumo">
+        <div class="card-icone icone-alunos">
+            <MudIcon Icon="@Icons.Material.Filled.School" Size="Size.Medium" />
+        </div>
+        <div class="card-info">
+            <span class="card-titulo">Total de Alunos</span>
+            <span class="card-valor">@numeroAlunos</span>
+        </div>
+    </div>
+
+    <div class="card-resumo">
+        <div class="card-icone icone-professores">
+            <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Medium" />
+        </div>
+        <div class="card-info">
+            <span class="card-titulo">Total de Professores</span>
+            <span class="card-valor">@numeroProfessores</span>
+        </div>
+    </div>
+
+    <div class="card-resumo">
+        <div class="card-icone icone-eventos">
+            <MudIcon Icon="@Icons.Material.Filled.Event" Size="Size.Medium" />
+        </div>
+        <div class="card-info">
+            <span class="card-titulo">Eventos e Aulas</span>
+            <span class="card-valor">@numeroEventos</span>
+            <span class="card-obs">Próximos 30 dias</span>
+        </div>
+    </div>
+
+    <div class="card-resumo">
+        <div class="card-icone icone-presenca">
+            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Medium" />
+        </div>
+        <div class="card-info">
+            <span class="card-titulo">Média de Presença</span>
+            <span class="card-valor">@(mediaPresenca.HasValue ? $"{mediaPresenca.Value:0}%" : "—")</span>
+            <span class="card-obs">
+                @(presencasTotal > 0
+                    ? $"{presencasPresentes} de {presencasTotal} presenças registradas"
+                    : "Sem registros")
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="calendario-resumo">
+    <div class="calendario-topo">
+        <div>
+            <h3 class="calendario-titulo">Próximos eventos e aulas</h3>
+            <p class="subtitulo-pagina">Agenda dos próximos 30 dias</p>
+        </div>
+        <MudButton Variant="Variant.Text"
+                   Color="Color.Primary"
+                   Href="/admin/eventos"
+                   EndIcon="@Icons.Material.Filled.ArrowForward">
+            Ver todos
+        </MudButton>
+    </div>
+
+    @if (carregando && eventos.Count == 0)
+    {
+        <div class="estado-vazio">
+            <MudProgressCircular Color="Color.Primary" Size="Size.Small" Indeterminate="true" />
+            <span>Carregando eventos...</span>
+        </div>
+    }
+    else if (eventos.Count == 0)
+    {
+        <div class="estado-vazio">
+            <MudIcon Icon="@Icons.Material.Filled.EventBusy" Size="Size.Large" />
+            <span>Nenhum evento ou aula agendado para os próximos 30 dias.</span>
+        </div>
+    }
+    else
+    {
+        //para cade elemento pega no maximo 6
+        @foreach (var evento in eventos.Take(6))
+        {
+
+            <div class="evento-item">
+                <div class="evento-data">
+                    <span class="evento-dia">@evento.Inicio.ToString("dd")</span>
+                    <span class="evento-mes">@MesAbreviado(evento.Inicio)</span>
+                </div>
+
+                <div class="evento-info">
+                    <div class="evento-titulo">
+                        <span>@evento.Descricao</span>
+                        <MudChip T="string"
+                                 Size="Size.Small"
+                                 Color="@CorTipo(evento.TipoEvento)"
+                                 Variant="Variant.Text">
+                            @NomeTipo(evento.TipoEvento)
+                        </MudChip>
+                    </div>
+
+                    <div class="evento-detalhes">
+                        <span>
+                            <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Small" />
+                            @evento.Inicio.ToString("HH:mm")@(evento.Fim.Date != evento.Inicio.Date
+                                ? $" - {evento.Fim:dd/MM HH:mm}"
+                                : $" - {evento.Fim:HH:mm}")
+                        </span>
+
+                        @if (!string.IsNullOrWhiteSpace(evento.TurmaNome))
+                        {
+                            <span>
+                                <MudIcon Icon="@Icons.Material.Filled.Groups" Size="Size.Small" />
+                                @evento.TurmaNome
+                            </span>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(evento.ProfessorNome))
+                        {
+                            <span>
+                                <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" />
+                                @evento.ProfessorNome
+                            </span>
+                        }
+
+                        @if (evento.Materia.HasValue)
+                        {
+                            <span>
+                                <MudIcon Icon="@Icons.Material.Filled.MenuBook" Size="Size.Small" />
+                                @evento.Materia.Value
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private int numeroAlunos;
+    private int numeroProfessores;
+    private int numeroEventos;
+    private int presencasPresentes;
+    private int presencasTotal;
+    private bool carregando;
+
+    private List<EventoAdminDTO> eventos = [];
+
+    private double? mediaPresenca =>
+        presencasTotal > 0 ? presencasPresentes * 100.0 / presencasTotal : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarInfoResumo();
+    }
+
+    private async Task AtualizarDados()
+    {
+        if (await CarregarInfoResumo())
+        {
+            snackbar.Add("Dados atualizados.", Severity.Success);
+        }
+    }
+
+    private async Task<bool> CarregarInfoResumo()
+    {
+        carregando = true;
+        try
+        {
+            await CarregarUsuarioResumo();
+            await CarregarEventosResumo();
+            await CarregarPresencaResumo();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            snackbar.Add(ex.Message, Severity.Error);
+            return false;
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    private async Task CarregarUsuarioResumo()
+    {
+        var usuarios = await service.BuscarTodosUsuarios();
+
+        numeroAlunos = usuarios.Count(u => u.Cargo == CargoEnum.ALUNO);
+        numeroProfessores = usuarios.Count(u => u.Cargo == CargoEnum.PROFESSOR);
+    }
+
+    private async Task CarregarEventosResumo()
+    {
+        var hoje = DateTime.Today;
+
+        // A API devolve um envelope paginado.
+        // Pedimos até 100 itens (limite máximo aceito pelo backend).
+        var resultado = await service.BuscarEventos(
+            hoje,
+            hoje.AddDays(31),
+            page: 1,
+            pageSize: 100);
+
+        // Usamos somente a lista de itens do envelope.
+        eventos = resultado.Itens
+            .Where(e => e.Fim >= DateTime.Now)
+            .OrderBy(e => e.Inicio)
+            .ToList();
+
+        numeroEventos = eventos.Count;
+    }
+
+    private async Task CarregarPresencaResumo()
+    {
+        var presencas = await service.BuscarPresencaTodos();
+
+        presencasTotal = presencas.Count;
+        presencasPresentes = presencas.Count(p => p.Presente);
+    }
+
+    private static string MesAbreviado(DateTime data) => data.Month switch
+    {
+        1 => "Jan",
+        2 => "Fev",
+        3 => "Mar",
+        4 => "Abr",
+        5 => "Mai",
+        6 => "Jun",
+        7 => "Jul",
+        8 => "Ago",
+        9 => "Set",
+        10 => "Out",
+        11 => "Nov",
+        _ => "Dez"
+    };
+
+    private static string NomeTipo(TipoEventoEnum tipo) => tipo switch
+    {
+        TipoEventoEnum.AULA => "Aula",
+        TipoEventoEnum.PROVA => "Prova",
+        TipoEventoEnum.ENTREGA => "Entrega",
+        TipoEventoEnum.REUNIAO => "Reunião",
+        _ => tipo.ToString()
+    };
+
+    private static Color CorTipo(TipoEventoEnum tipo) => tipo switch
+    {
+        TipoEventoEnum.AULA => Color.Info,
+        TipoEventoEnum.PROVA => Color.Error,
+        TipoEventoEnum.ENTREGA => Color.Warning,
+        TipoEventoEnum.REUNIAO => Color.Success,
+        _ => Color.Default
+    };
+}

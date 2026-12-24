@@ -1,7 +1,60 @@
-﻿<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
-    <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)"/>
-        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
-    </Found>
+﻿@using front.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Routing
+@using MudBlazor;
+@inject ISnackbar snackbar;
 
+<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        @{
+            var routeTemplate = ((Microsoft.AspNetCore.Components.RouteData)routeData).PageType?.FullName ?? "";
+            var isAdminRoute = routeTemplate.Contains(".Admin.");
+            var isLoginRoute = routeTemplate.Contains(".Login");
+        }
+
+        @if (isAdminRoute)
+        {
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(AdminLayout)">
+                <NotAuthorized>
+                    @if (context.User.Identity?.IsAuthenticated != true)
+                    {
+
+                        <RedirectToLogin></RedirectToLogin>
+                    }
+                    else
+                    {
+                        
+                        <RedirectToLogin></RedirectToLogin>
+                    }
+                </NotAuthorized>
+                <Authorizing>
+                    <p>Verificando permissões...</p>
+                </Authorizing>
+            </AuthorizeRouteView>
+        }
+        else if (isLoginRoute)
+        {
+            <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.LoginLayout)" />
+        }
+        else
+        {
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                <NotAuthorized>
+                    @if (context.User.Identity?.IsAuthenticated != true)
+                    {
+                        
+                        <RedirectToLogin></RedirectToLogin>
+                    }
+                    else
+                    {
+                       
+                        <RedirectToLogin></RedirectToLogin>
+                    }
+                </NotAuthorized>
+                <Authorizing>
+                    <p>Verificando permissões...</p>
+                </Authorizing>
+            </AuthorizeRouteView>
+        }
+    </Found>
 </Router>

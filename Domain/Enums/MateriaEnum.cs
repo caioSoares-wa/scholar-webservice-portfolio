@@ -6,19 +6,19 @@ namespace Domain.Enums
 {
     public enum MateriaEnum
     {
-        LinguaPortuguesa,
-        Arte,
-        EducacaoFisica,
-        LinguaInglesa,
-        Matematica,
-        Ciencias,
-        Historia,
-        Geografia,
-        EnsinoReligioso,
-        Sociologia,
-        Biologia,
-        Quimica,
-        Fisica,
-        Filosofia,
+        LINGUAPORTUGUESA,
+        ARTE,
+        EDUCACAOFISICA,
+        LINGUAINGLESA,
+        MATEMATICA,
+        CIENCIAS,
+        HISTORIA,
+        GEOGRAFIA,
+        ENSINORELIGIOSO,
+        SOCIOLOGIA,
+        BIOLOGIA,
+        QUIMICA,
+        FISICA,
+        FILOSOFIA,
     }
 }

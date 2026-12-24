@@ -1,5 +1,13 @@
 ﻿@using front.Components
 @inherits LayoutComponentBase
+@using MudBlazor;
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+
 <main class="pagina-login">
     <article class="conteudo-login">
         @Body

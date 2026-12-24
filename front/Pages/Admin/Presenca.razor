@@ -1,0 +1,87 @@
+@page "/admin/presenca"
+@layout AdminLayout
+@using front.DTOs
+@using front.Services
+@using MudBlazor
+@inject AdminFrontService AdminService
+@inject ISnackbar Snackbar
+
+@attribute [Authorize(Roles = "ADMIN")]
+
+<MudText Typo="Typo.h4" Class="mb-4">Presença dos Alunos</MudText>
+
+<MudGrid Class="mb-4">
+    <MudItem xs="12" sm="6">
+        <MudDatePicker @bind-Date="dataSelecionada" Label="Data" Class="w-100" />
+    </MudItem>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CarregarPresenca"
+                   StartIcon="@Icons.Material.Filled.Search">Buscar</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="CarregarTodas" Class="ms-2"
+                   StartIcon="@Icons.Material.Filled.List">Todas</MudButton>
+    </MudItem>
+</MudGrid>
+
+<MudTable Items="@presencas" Hover="true" Striped="true" Elevation="1">
+    <HeaderContent>
+        <MudTh>Matrícula</MudTh>
+        <MudTh>Aluno</MudTh>
+        <MudTh>Data</MudTh>
+        <MudTh>Evento</MudTh>
+        <MudTh>Status</MudTh>
+        <MudTh>Ações</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Matrícula">@context.Matricula</MudTd>
+        <MudTd DataLabel="Aluno">@context.Nome</MudTd>
+        <MudTd DataLabel="Data">@context.Data.ToString("dd/MM/yyyy")</MudTd>
+        <MudTd DataLabel="Evento">@context.EventoDescricao</MudTd>
+        <MudTd DataLabel="Status">
+            <MudChip T="string" Color="@(context.Presente ? Color.Success : Color.Error)" Size="Size.Small">
+                @(context.Presente ? "Presente" : "Ausente")
+            </MudChip>
+        </MudTd>
+        <MudTd DataLabel="Ações">
+            <MudIconButton Icon="@(context.Presente ? Icons.Material.Filled.Close : Icons.Material.Filled.Check)"
+                           Color="@(context.Presente ? Color.Error : Color.Success)" Size="Size.Small"
+                           OnClick="() => AlternarPresenca(context)" />
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        Nenhum registro de presença.
+    </NoRecordsContent>
+</MudTable>
+
+@code {
+    private List<PresencaAlunoDTO> presencas = [];
+    private DateTime? dataSelecionada = DateTime.Today;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarPresenca();
+    }
+
+    private async Task CarregarPresenca()
+    {
+        try { presencas = await AdminService.BuscarPresencaTodos(dataSelecionada); }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+
+    private async Task CarregarTodas()
+    {
+        dataSelecionada = null;
+        try { presencas = await AdminService.BuscarPresencaTodos(null); }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+
+    private async Task AlternarPresenca(PresencaAlunoDTO p)
+    {
+        try
+        {
+            await AdminService.AtualizarPresenca(p.Id, !p.Presente);
+            p.Presente = !p.Presente;
+            Snackbar.Add("Atualizado.", Severity.Success);
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+}

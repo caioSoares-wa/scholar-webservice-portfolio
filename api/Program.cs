@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,7 +24,7 @@ builder.Services.AddCors(opt =>
 {
     opt.AddPolicy("AllowFront", policy =>
     {
-        policy.WithOrigins("http://localhost:5018").AllowAnyHeader().AllowAnyMethod();
+        policy.WithOrigins("https://localhost:7280", "http://localhost:5018").AllowAnyHeader().AllowAnyMethod();
     });
 });
 
@@ -33,13 +34,29 @@ builder.Services.AddDbContext<EscolaDbContext>(opt => opt.UseMySql(connectionStr
 
 //DI
 
+
+builder.Services.AddScoped<IAlunoRepository, AlunoRepository>();
+builder.Services.AddScoped<IEventoRepository, EventoRepository>();
+builder.Services.AddScoped<INotaRepository, NotaRepository>();
+builder.Services.AddScoped<IPresencaRepository, PresencaRepository>();
+builder.Services.AddScoped<IProfessorRepository, ProfessorRepository>();
+builder.Services.AddScoped<ITurmaRepository, TurmaRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+
+
+
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ISenhaHasher, SenhaHasher>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IAlunoService, AlunoService>();
 
+builder.Services.AddScoped<IAlunoService, AlunoService>();
+builder.Services.AddScoped<IProfessorService, ProfessorService>();
+
+builder.Services.AddScoped<IEventoAdminService, EventoAdminService>();
+builder.Services.AddScoped<INotaAdminService, NotaAdminService>();
+builder.Services.AddScoped<IPresencaAdminService, PresencaAdminService>();
 
 //Configurando JWT Bearer
 //acionando o metodo autenticação
@@ -66,11 +83,14 @@ builder.Services.AddAuthentication(options =>
         ValidIssuer = configuration["JwtSettings:Issuer"],
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(tokenKey),
+        RoleClaimType = ClaimTypes.Role,        // "http://schemas.../role"
+        NameClaimType = ClaimTypes.NameIdentifier
 
 
 
 
     };
+
 });
 
 builder.Services.AddAuthorization();

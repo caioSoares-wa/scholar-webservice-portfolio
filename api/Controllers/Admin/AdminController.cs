@@ -6,11 +6,12 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 
-namespace api.Controllers
+namespace api.Controllers.Admin
 {
     [ApiController]
     [Route("api")]
     [Authorize(Roles = "ADMIN")]
+   
     public class AdminController : ControllerBase
     {
         private readonly IAdminService _adminService;

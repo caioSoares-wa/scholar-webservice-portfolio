@@ -11,6 +11,8 @@ namespace Domain.Repositories
 
         Task<TurmaEntity?> BuscarTurmaPorIdAsync(int id);
         Task<List<TurmaEntity>> BuscarTodasAsTurmasAsync();
+        Task<List<TurmaEntity>> BuscarTodasAsTurmasPorProfessorIdAsync(int idProfessor);
+        Task<List<AlunoEntity>> BuscarTodosAlunoDaTurmaAsync(int idTurma);
         Task<TurmaEntity?> BuscarTurmaPorNumeroDaSalaAsync(int numeroSala);
 
         Task<bool> RemoverTurmaPorIdAsync(int turmaId);

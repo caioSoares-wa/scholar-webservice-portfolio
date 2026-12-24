@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infra.Migrations
 {
     [DbContext(typeof(EscolaDbContext))]
-    [Migration("20261206013454_InitialMigration")]
-    partial class InitialMigration
+    [Migration("20261211071040_Inicial")]
+    partial class Inicial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -229,6 +229,9 @@ namespace Infra.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("int");
 
+                    b.Property<int>("ProfessorId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("Turmas");
@@ -247,7 +250,8 @@ namespace Infra.Migrations
 
                     b.Property<string>("Cargo")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
 
                     b.Property<string>("Email")
                         .IsRequired()

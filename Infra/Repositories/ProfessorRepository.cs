@@ -54,6 +54,17 @@ namespace Infra.Repositories
             return await _context.Professores.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
         }
 
+        public async Task<ProfessorEntity?> BuscarProfessorPorIdUsuarioAsync(int idUsuario)
+        {
+            var result = await _context.Professores.AsNoTracking().FirstOrDefaultAsync(p => p.UsuarioId == idUsuario);
+
+            if (result is null)
+            {
+                return null;
+            }
+
+            return result;
+        }
 
         public async Task<List<ProfessorEntity>> BuscarTodosOsProfessoresAsync()
         {

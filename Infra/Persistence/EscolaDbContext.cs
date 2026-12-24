@@ -45,7 +45,7 @@ namespace Infra.Persistence
 
                 usuarioEntity.Property(u => u.SenhaHash).HasMaxLength(255).IsRequired();
 
-                usuarioEntity.Property(u => u.Cargo).HasConversion<string>().IsRequired();
+                usuarioEntity.Property(u => u.Cargo).HasConversion<string>().IsRequired().HasMaxLength(30);
 
             });
 

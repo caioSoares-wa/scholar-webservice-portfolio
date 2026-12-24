@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using front.Enums;
 
 namespace front.DTOs
 {
@@ -14,5 +15,6 @@ namespace front.DTOs
 
         public string Nome { get; set; }  = string.Empty;
         public bool LembrarDeMim { get; set; }
+        public CargoEnum Cargo { get; set; } = CargoEnum.ALUNO;
     }
 }

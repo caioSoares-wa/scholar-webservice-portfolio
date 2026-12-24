@@ -7,6 +7,7 @@ namespace Domain.Entities
     public class TurmaEntity
     {
         public int Id { get; private set; }
+        public int ProfessorId { get; private set; }
         public int NumeroSala { get; private set; }
        
 

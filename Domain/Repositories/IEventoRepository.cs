@@ -11,13 +11,15 @@ namespace Domain.Repositories
         Task<EventoEntity?> AdicionarEventoAsync(EventoEntity eventoEntity);
         Task<bool> RemoverEventoPorIdAsync(int eventoId);
 
+
         Task<EventoEntity?> BuscarEventoPorIdAsync(int idEvento);
         Task<List<EventoEntity>> BuscarTodosOsEventosAsync();
         Task<List<EventoEntity>> BuscarTodosOsEventosPorTipoAsync(TipoEventoEnum tipo);
 
         Task<List<EventoEntity>> BuscarTodosOsEventosDaTurmaAsync(int turmaId);
 
-        Task<List<EventoEntity>> BuscarTodosOsEventosDoProfessorAsync(int professor);
+        Task<List<EventoEntity>> BuscarTodosOsEventosDoProfessorPeloIdAsync(int professor);
+        Task<List<EventoEntity>?> BuscarEventosDoAlunoPeloIdAsync(int idAluno);
 
 
         Task<EventoEntity?> AtualizarEventoAsync(EventoEntity novoEvento);
